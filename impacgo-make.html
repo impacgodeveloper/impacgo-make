@@ -1,0 +1,1357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IMPACGO Make</title>
+<style>
+:root{
+  --navy-950:#141b2d; --navy-900:#182234; --navy-800:#1f2b42; --navy-700:#28365294;
+  --blue-600:#3b6fef; --blue-500:#4f7bf5; --blue-100:#e4ecff; --blue-50:#eef3ff;
+  --bg:#f3f5fa; --card:#ffffff; --border:#e6e9f2; --text:#1c2434; --text-soft:#5b6478; --text-faint:#8a91a3;
+  --green:#17a673; --green-bg:#e3f8ef; --amber:#e8a325; --amber-bg:#fdf1dc; --red:#e6493f; --red-bg:#fbe6e4;
+  --purple:#7c5cfc; --purple-bg:#ede9ff; --teal:#14b8a6; --teal-bg:#dcfaf5; --pink:#ec5a9d; --pink-bg:#fce6f1;
+  --cyan:#0ea5c4; --cyan-bg:#dff4f9;
+  --radius:12px; --radius-sm:8px;
+  --shadow:0 1px 2px rgba(20,27,45,.04), 0 8px 24px -12px rgba(20,27,45,.10);
+  color-scheme: light;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;}
+::-webkit-scrollbar{width:9px;height:9px;}
+::-webkit-scrollbar-thumb{background:#00000022;border-radius:6px;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;}
+svg{display:block;}
+.icon{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+
+.app{display:flex;min-height:100vh;}
+.sidebar{width:252px;flex:none;background:linear-gradient(190deg,var(--navy-900),var(--navy-950));color:#c9cfdd;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;transition:width .15s;}
+.sidebar.collapsed{width:70px;}
+.sidebar.collapsed .nav-item span, .sidebar.collapsed .nav-group-label, .sidebar.collapsed .sidebar-tenant, .sidebar.collapsed .sidebar-brand b, .sidebar.collapsed .nav-item .count, .sidebar.collapsed .sidebar-user .u-name, .sidebar.collapsed .sidebar-user .u-role, .sidebar.collapsed .logout-item span{display:none;}
+.sidebar-brand{display:flex;align-items:center;gap:10px;padding:20px 18px 16px;color:#fff;font-weight:700;font-size:15px;letter-spacing:.2px;cursor:pointer;}
+.sidebar-brand .brand-mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--blue-600),#6a5cf7);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex:none;}
+.sidebar-tenant{margin:0 14px 14px;padding:10px 12px;background:#ffffff0d;border:1px solid #ffffff14;border-radius:10px;font-size:12px;color:#9aa3ba;}
+.sidebar-tenant b{display:block;color:#e7eaf3;font-size:13px;font-weight:600;margin-bottom:1px;}
+.nav-scroll{flex:1;padding:4px 10px 14px;}
+.nav-group-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:#6b7690;font-weight:700;margin:16px 12px 6px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;font-size:13.3px;font-weight:500;color:#aab1c6;cursor:pointer;margin-bottom:1px;position:relative;}
+.nav-item .icon{width:16px;height:16px;opacity:.85;flex:none;}
+.nav-item:hover{background:#ffffff0d;color:#e7eaf3;}
+.nav-item.active{background:var(--blue-600);color:#fff;box-shadow:0 4px 14px -4px #3b6fef88;}
+.nav-item.active .icon{opacity:1;}
+.nav-item .count{margin-left:auto;font-size:11px;background:#ffffff1a;padding:1px 6px;border-radius:20px;color:#dfe3ee;}
+.nav-item.active .count{background:#ffffff2e;color:#fff;}
+.sidebar-foot{padding:12px 14px 16px;border-top:1px solid #ffffff14;}
+.sidebar-user{display:flex;align-items:center;gap:9px;padding:8px;border-radius:10px;cursor:pointer;}
+.sidebar-user:hover{background:#ffffff0d;}
+.sidebar-user .avatar{width:32px;height:32px;flex:none;}
+.sidebar-user .u-name{font-size:12.5px;font-weight:600;color:#e7eaf3;}
+.sidebar-user .u-role{font-size:11px;color:#8a91ac;}
+.logout-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:#aab1c6;font-size:13px;font-weight:500;cursor:pointer;margin-top:4px;}
+.logout-item:hover{background:#ffffff0d;color:#fff;}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh;overflow-y:auto;}
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 24px;background:var(--card);border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.topbar-search{flex:1;max-width:380px;min-width:160px;display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 12px;color:var(--text-faint);}
+.topbar-search input{border:none;background:none;outline:none;font-size:13px;color:var(--text);width:100%;font-family:inherit;}
+.topbar-actions{display:flex;align-items:center;gap:10px;margin-left:auto;}
+.icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border);background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-soft);position:relative;flex:none;}
+.icon-btn:hover{background:var(--bg);}
+.icon-btn .dot{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--red);border:1.5px solid var(--card);}
+.switcher{display:flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:10px;padding:6px 10px 6px 10px;cursor:pointer;background:var(--card);}
+.switcher select{border:none;background:none;font-size:12.3px;font-weight:600;color:var(--text);outline:none;font-family:inherit;max-width:170px;}
+.switcher .swlabel{font-size:10px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.04em;}
+.topbar-profile{display:flex;align-items:center;gap:9px;padding:5px 10px 5px 5px;border-radius:10px;cursor:pointer;border:1px solid var(--border);flex:none;}
+.topbar-profile:hover{background:var(--bg);}
+.crumbs{font-size:12px;color:var(--text-faint);margin-bottom:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.crumbs a:hover{color:var(--blue-600);}
+
+.page{padding:20px 26px 60px;max-width:1440px;}
+.view{display:none;}
+.view.active{display:block;}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap;}
+.page-title{font-size:21px;font-weight:700;color:var(--text);letter-spacing:-.2px;margin:0;}
+.page-sub{font-size:13px;color:var(--text-soft);margin-top:3px;max-width:840px;}
+.page-actions{display:flex;gap:10px;flex:none;flex-wrap:wrap;}
+
+.btn{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;padding:9px 15px;border-radius:9px;border:1px solid transparent;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.btn .icon{width:15px;height:15px;}
+.btn-primary{background:var(--blue-600);color:#fff;}
+.btn-primary:hover{background:#3160d6;}
+.btn-secondary{background:var(--card);color:var(--text);border-color:var(--border);}
+.btn-secondary:hover{background:var(--bg);}
+.btn-ghost{background:transparent;color:var(--text-soft);}
+.btn-ghost:hover{background:var(--bg);}
+.btn-sm{padding:6px 11px;font-size:12.3px;border-radius:7px;}
+.btn-danger{background:var(--red-bg);color:var(--red);}
+.btn-danger:hover{background:#f6d3d0;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);}
+.card-pad{padding:18px 20px;}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);}
+.card-head h3{font-size:14.5px;font-weight:700;margin:0;}
+.card-head .hint{font-size:12px;color:var(--text-faint);}
+.grid{display:grid;gap:16px;}
+.g-2{grid-template-columns:repeat(2,1fr);}
+.g-3{grid-template-columns:repeat(3,1fr);}
+.g-4{grid-template-columns:repeat(4,1fr);}
+.g-5{grid-template-columns:repeat(5,1fr);}
+.g-6{grid-template-columns:repeat(6,1fr);}
+@media (max-width:1200px){.g-6{grid-template-columns:repeat(3,1fr);}.g-5{grid-template-columns:repeat(3,1fr);}.g-4{grid-template-columns:repeat(2,1fr);}}
+
+.mod-card{display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow);cursor:pointer;transition:transform .12s, box-shadow .12s;}
+.mod-card:hover{transform:translateY(-2px);box-shadow:0 14px 28px -14px rgba(20,27,45,.22);}
+.mod-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.mod-title{font-size:13.5px;font-weight:700;}
+
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border);background:var(--card);}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px;}
+thead th{background:var(--navy-900);color:#fff;text-align:left;padding:11px 14px;font-size:11.3px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;}
+tbody td{padding:11px 14px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:var(--bg);}
+.row-click{cursor:pointer;}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;}
+.cell-ent{display:flex;align-items:center;gap:10px;}
+.cell-ent .meta{display:flex;flex-direction:column;}
+.cell-ent .meta b{font-size:13px;font-weight:600;}
+.cell-ent .meta span{font-size:11.5px;color:var(--text-faint);}
+.table-toolbar{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.table-toolbar .grow{flex:1;}
+.search-input{display:flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:8px;padding:7px 10px;background:var(--bg);min-width:190px;}
+.search-input input{border:none;background:none;outline:none;font-size:12.8px;width:100%;color:var(--text);font-family:inherit;}
+.search-input .icon{width:14px;height:14px;color:var(--text-faint);}
+.select-filter{border:1px solid var(--border);border-radius:8px;padding:7px 10px;background:var(--card);font-size:12.6px;color:var(--text-soft);font-family:inherit;}
+.pager{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;font-size:12px;color:var(--text-faint);flex-wrap:wrap;gap:8px;}
+.pager .pgbtn{display:flex;gap:6px;}
+.pager button{border:1px solid var(--border);background:var(--card);border-radius:7px;padding:5px 10px;font-size:12px;cursor:pointer;color:var(--text-soft);}
+
+.avatar{width:36px;height:36px;border-radius:10px;background:var(--blue-100);color:var(--blue-600);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12.5px;flex:none;}
+.avatar.round{border-radius:50%;}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11.3px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap;}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;}
+.b-green{color:var(--green);background:var(--green-bg);}
+.b-amber{color:var(--amber);background:var(--amber-bg);}
+.b-red{color:var(--red);background:var(--red-bg);}
+.b-blue{color:var(--blue-600);background:var(--blue-50);}
+.b-purple{color:var(--purple);background:var(--purple-bg);}
+.b-teal{color:var(--teal);background:var(--teal-bg);}
+.b-gray{color:var(--text-soft);background:var(--bg);}
+.chip{display:inline-flex;align-items:center;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:7px;background:var(--bg);color:var(--text-soft);border:1px solid var(--border);}
+
+.tabbar{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:18px;overflow-x:auto;}
+.tabbtn{padding:10px 4px;margin-right:22px;font-size:13px;font-weight:600;color:var(--text-faint);cursor:pointer;border-bottom:2.5px solid transparent;white-space:nowrap;}
+.tabbtn.active{color:var(--blue-600);border-color:var(--blue-600);}
+.tabpanel{display:none;}
+.tabpanel.active{display:block;}
+
+.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+@media (max-width:1000px){.form-grid{grid-template-columns:repeat(2,1fr);}}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field.full{grid-column:1/-1;}
+.field.c2{grid-column:span 2;}
+.field label{font-size:12px;font-weight:600;color:var(--text-soft);}
+.field input,.field select,.field textarea{border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:13px;background:var(--card);color:var(--text);outline:none;font-family:inherit;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue-600);box-shadow:0 0 0 3px var(--blue-50);}
+.field .hint{font-size:11px;color:var(--text-faint);}
+
+.acc{border:1px solid var(--border);border-radius:10px;margin-bottom:10px;overflow:hidden;}
+.acc-head{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;background:var(--card);cursor:pointer;font-size:13.3px;font-weight:700;}
+.acc-head .icon{width:15px;height:15px;color:var(--text-faint);transition:transform .15s;}
+.acc.open .acc-head .icon{transform:rotate(180deg);}
+.acc-body{display:none;padding:4px 18px 16px;}
+.acc.open .acc-body{display:block;}
+.kv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 22px;}
+@media (max-width:1000px){.kv-grid{grid-template-columns:repeat(2,1fr);}}
+.kv{display:flex;flex-direction:column;gap:2px;}
+.kv label{font-size:11px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.03em;}
+.kv b{font-size:13.3px;font-weight:600;}
+
+.stepper{display:flex;flex-direction:column;}
+.step{display:flex;gap:14px;position:relative;padding-bottom:22px;}
+.step:last-child{padding-bottom:0;}
+.step-dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;font-size:13px;font-weight:700;z-index:1;}
+.step-line{position:absolute;left:14.5px;top:30px;bottom:0;width:2px;background:var(--border);}
+.step.done .step-dot{background:var(--green);color:#fff;}
+.step.done .step-line{background:var(--green);}
+.step.active .step-dot{background:var(--blue-600);color:#fff;box-shadow:0 0 0 4px var(--blue-50);}
+.step.pending .step-dot{background:var(--bg);color:var(--text-faint);border:1.5px dashed var(--border);}
+.step-body b{display:block;font-size:13px;font-weight:700;}
+.step-body span{font-size:12px;color:var(--text-faint);}
+
+.activity{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--border);}
+.activity:last-child{border-bottom:none;}
+.activity .a-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none;}
+.activity .a-icon .icon{width:14px;height:14px;}
+.activity b{font-size:12.7px;font-weight:600;}
+.activity span{font-size:11.5px;color:var(--text-faint);}
+.comment{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+.comment:last-child{border-bottom:none;}
+.comment .c-body{flex:1;background:var(--bg);border-radius:10px;padding:9px 12px;}
+.comment b{font-size:12.5px;}
+.comment span{font-size:11px;color:var(--text-faint);}
+.comment p{margin:4px 0 0;font-size:12.6px;}
+.attach-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:9px;margin-bottom:8px;}
+.attach-row .a-ico{width:32px;height:32px;border-radius:8px;background:var(--blue-50);color:var(--blue-600);display:flex;align-items:center;justify-content:center;flex:none;}
+.attach-row b{font-size:12.6px;display:block;}
+.attach-row span{font-size:11px;color:var(--text-faint);}
+
+.bars{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:10px;}
+.bars .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end;}
+.bars .bar{width:100%;max-width:30px;border-radius:6px 6px 3px 3px;background:var(--blue-600);position:relative;}
+.bars .bar.alt{background:var(--blue-100);}
+.bars .lbl{font-size:11px;color:var(--text-faint);}
+.progress{height:7px;border-radius:20px;background:var(--bg);overflow:hidden;}
+.progress > span{display:block;height:100%;border-radius:20px;background:var(--blue-600);}
+.progress > span.warn{background:var(--amber);}
+.progress > span.bad{background:var(--red);}
+.gauge{position:relative;width:120px;height:120px;}
+.gauge svg{transform:rotate(-90deg);}
+.gauge .val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;}
+.legend-row{display:flex;align-items:center;gap:8px;font-size:12.3px;}
+.legend-row .sw{width:9px;height:9px;border-radius:3px;flex:none;}
+.stat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.perm-pill{display:inline-flex;align-items:center;justify-content:center;width:26px;height:22px;border-radius:6px;font-size:11px;font-weight:800;}
+
+.hstack{display:flex;align-items:center;gap:10px;}
+.muted{color:var(--text-faint);}
+.mt-0{margin-top:0;}
+.section-title{font-size:15px;font-weight:700;margin:26px 0 12px;}
+.section-title:first-child{margin-top:0;}
+.two-col{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;}
+@media (max-width:1100px){.two-col{grid-template-columns:1fr;}}
+.empty{padding:40px 20px;text-align:center;color:var(--text-faint);font-size:13px;}
+.tree{font-size:13px;}
+.tree-node{margin-left:0;}
+.tree-row{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer;}
+.tree-row:hover{background:var(--bg);}
+.tree-children{margin-left:26px;border-left:1px dashed var(--border);padding-left:10px;}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(12,16,26,.55);display:flex;align-items:center;justify-content:center;z-index:200;padding:24px;}
+.modal-overlay.hidden{display:none;}
+.modal-box{background:var(--card);border-radius:14px;max-width:800px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 30px 70px -20px rgba(0,0,0,.4);}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--card);}
+.modal-head h3{margin:0;font-size:15px;font-weight:700;}
+.modal-body{padding:20px 22px;}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px;border-top:1px solid var(--border);position:sticky;bottom:0;background:var(--card);}
+
+.drawer-overlay{position:fixed;inset:0;background:rgba(12,16,26,.4);z-index:210;display:flex;justify-content:flex-end;}
+.drawer-overlay.hidden{display:none;}
+.drawer-box{background:var(--card);width:540px;max-width:92vw;height:100vh;overflow-y:auto;box-shadow:-20px 0 50px -20px rgba(0,0,0,.35);animation:slideIn .18s ease;}
+@keyframes slideIn{from{transform:translateX(24px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+.drawer-head{display:flex;align-items:flex-start;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--card);z-index:2;}
+.drawer-head h3{margin:0 0 3px;font-size:16px;font-weight:700;}
+.drawer-head span{font-size:12px;color:var(--text-faint);}
+.drawer-body{padding:18px 22px 60px;}
+.drawer-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px;border-top:1px solid var(--border);position:sticky;bottom:0;background:var(--card);}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <div class="topbar" id="topbar"></div>
+    <div id="view-root"></div>
+  </div>
+</div>
+<div class="modal-overlay hidden" id="modal-root" onclick="if(event.target===this)closeModal();"></div>
+<div class="drawer-overlay hidden" id="drawer-root" onclick="if(event.target===this)closeDrawer();"></div>
+<script>
+/* ============================= ICONS ============================= */
+const ICONS = {
+  grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
+  layers:'<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+  route:'<circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h8a4 4 0 0 0 0-8H7a4 4 0 0 1 0-8h1"/>',
+  cpu:'<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="1" y1="15" x2="4" y2="15"/><line x1="20" y1="15" x2="23" y2="15"/>',
+  calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  clipboard:'<path d="M9 2h6a1 1 0 0 1 1 1v2H8V3a1 1 0 0 1 1-1z"/><rect x="4" y="4" width="16" height="18" rx="2"/><path d="M9 12h6"/><path d="M9 16h6"/>',
+  idcard:'<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><line x1="14" y1="10" x2="19" y2="10"/><line x1="14" y1="14" x2="19" y2="14"/>',
+  factory:'<path d="M2 20V10l6 4v-4l6 4v-4l6 4v6z"/><line x1="2" y1="20" x2="22" y2="20"/>',
+  box:'<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+  truck:'<rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+  dollar:'<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  activity:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+  gauge:'<path d="M12 14 16 8"/><circle cx="12" cy="14" r="1"/><path d="M4 14a8 8 0 1 1 16 0"/>',
+  bars:'<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  search:'<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  bell:'<path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  chevdown:'<polyline points="6 9 12 15 18 9"/>',
+  chevright:'<polyline points="9 18 15 12 9 6"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  filter:'<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+  edit:'<path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
+  trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>',
+  eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+  check:'<polyline points="20 6 9 17 4 12"/>',
+  x:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+  refresh:'<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
+  alert:'<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>',
+  msg:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  more:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+  arrowleft:'<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
+  building:'<rect x="4" y="2" width="16" height="20"/><line x1="9" y1="6" x2="9" y2="6.5"/><line x1="15" y1="6" x2="15" y2="6.5"/><line x1="9" y1="10" x2="9" y2="10.5"/><line x1="15" y1="10" x2="15" y2="10.5"/><line x1="9" y1="14" x2="9" y2="14.5"/><line x1="15" y1="14" x2="15" y2="14.5"/><line x1="9" y1="18" x2="15" y2="18"/>',
+  wrench:'<path d="M14.7 6.3a4 4 0 0 0-5.66 5.66l-6.36 6.36a1 1 0 0 0 0 1.42l1.42 1.42a1 1 0 0 0 1.42 0l6.36-6.36a4 4 0 0 0 5.66-5.66l-2.12 2.12-2.83-2.83z"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
+  archive:'<polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/>'
+};
+function ic(name, cls){ return '<svg class="icon '+(cls||'')+'" viewBox="0 0 24 24">'+(ICONS[name]||'')+'</svg>'; }
+function esc(s){ return String(s==null?'':s); }
+function fmtINR(n){ n=Number(n); const neg=n<0; n=Math.abs(n); const s='₹'+n.toLocaleString('en-IN',{maximumFractionDigits:0}); return neg?'('+s+')':s; }
+function fmtNum(n){ return Number(n).toLocaleString('en-IN'); }
+function initials(name){ return name.split(' ').map(function(p){return p[0];}).slice(0,2).join('').toUpperCase(); }
+let toastTimer;
+function toast(msg){
+  let t=document.getElementById('toast');
+  if(!t){ t=document.createElement('div'); t.id='toast'; t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--navy-900);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;box-shadow:0 12px 32px -8px rgba(0,0,0,.35);z-index:999;max-width:480px;text-align:center;'; document.body.appendChild(t); }
+  t.textContent=msg; t.style.opacity='1';
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.style.transition='opacity .4s'; t.style.opacity='0'; },3000);
+}
+/* ============================= NAV ============================= */
+const NAV = [
+  { items:[ {id:'workspace', label:'Manufacturing Workspace', icon:'grid'} ] },
+  { group:'Engineering', items:[
+    {id:'bom', label:'Bill of Materials', icon:'layers'},
+    {id:'routing', label:'Routing', icon:'route'},
+    {id:'workcenters', label:'Work Centers', icon:'cpu'}
+  ]},
+  { group:'Planning', items:[
+    {id:'planning', label:'Production Planning', icon:'calendar'}
+  ]},
+  { group:'Execution', items:[
+    {id:'workorders', label:'Work Orders', icon:'clipboard', count:6},
+    {id:'jobcards', label:'Job Cards', icon:'idcard', count:9},
+    {id:'shopfloor', label:'Shop Floor', icon:'factory'}
+  ]},
+  { group:'Cost & Performance', items:[
+    {id:'costing', label:'Production Costing', icon:'dollar'},
+    {id:'utilization', label:'Machine Utilization', icon:'gauge'}
+  ]},
+  { group:'Insights', items:[
+    {id:'reports', label:'Manufacturing Reports', icon:'bars'}
+  ]},
+  { group:'System', items:[ {id:'admin', label:'Administration', icon:'gear'} ] }
+];
+const COMPANIES = ['IMPACGO Manufacturing Pvt Ltd','IMPACGO Precision Components Inc','IMPACGO Auto Parts FZE'];
+let CURRENT_COMPANY = COMPANIES[0];
+const PLANTS = ['Bengaluru Plant 1 (Machining)','Pune Plant 2 (Assembly)','Chennai Plant 3 (Sheet Metal)','Austin Plant (US Assembly)'];
+
+/* ============================= ITEMS MASTER ============================= */
+const ITEMS = [
+  {code:'RM-1001', name:'Mild Steel Sheet 2mm', type:'Raw Material', uom:'KG', stock:12400, rate:62},
+  {code:'RM-1002', name:'Aluminium Billet 6061', type:'Raw Material', uom:'KG', stock:3200, rate:280},
+  {code:'RM-1003', name:'Copper Wire 1.5mm', type:'Raw Material', uom:'MTR', stock:8600, rate:45},
+  {code:'RM-1004', name:'ABS Plastic Granules', type:'Raw Material', uom:'KG', stock:5400, rate:130},
+  {code:'RM-1005', name:'Stainless Steel Rod SS304', type:'Raw Material', uom:'KG', stock:2100, rate:210},
+  {code:'RM-1006', name:'Rubber Gasket Sheet', type:'Raw Material', uom:'SHEET', stock:640, rate:180},
+  {code:'CP-2001', name:'Bearing 6205-2RS', type:'Component', uom:'PCS', stock:1840, rate:95},
+  {code:'CP-2002', name:'M8 Hex Bolt (Set of 100)', type:'Component', uom:'SET', stock:420, rate:220},
+  {code:'CP-2003', name:'DC Motor 12V 150W', type:'Component', uom:'PCS', stock:360, rate:1450},
+  {code:'CP-2004', name:'PCB Control Board Rev C', type:'Component', uom:'PCS', stock:520, rate:890},
+  {code:'SA-3001', name:'Gearbox Sub-Assembly', type:'Sub-Assembly', uom:'PCS', stock:180, rate:3200},
+  {code:'SA-3002', name:'Chassis Frame Weldment', type:'Sub-Assembly', uom:'PCS', stock:140, rate:4100},
+  {code:'SA-3003', name:'Motor-Drive Assembly', type:'Sub-Assembly', uom:'PCS', stock:96, rate:5600},
+  {code:'FG-4001', name:'Industrial Blower Unit — Model IB-200', type:'Finished Good', uom:'PCS', stock:64, rate:18500},
+  {code:'FG-4002', name:'Conveyor Motor Drive — Model CMD-500', type:'Finished Good', uom:'PCS', stock:38, rate:24800},
+  {code:'FG-4003', name:'Precision Gearbox Unit — Model PG-100', type:'Finished Good', uom:'PCS', stock:52, rate:15600},
+  {code:'FG-4004', name:'Hydraulic Actuator — Model HA-750', type:'Finished Good', uom:'PCS', stock:29, rate:32400}
+];
+function itemByCode(c){ return ITEMS.find(function(i){return i.code===c;}); }
+
+/* ============================= BOM ============================= */
+const BOMS = [
+  {code:'BOM-FG4001-01', item:'FG-4001', itemName:'Industrial Blower Unit — Model IB-200', version:'1.2', qty:1, uom:'PCS', status:'Active', costingRate:11840,
+    components:[
+      {item:'SA-3002', qty:1, uom:'PCS'}, {item:'CP-2003', qty:2, uom:'PCS'}, {item:'CP-2001', qty:4, uom:'PCS'},
+      {item:'RM-1001', qty:8, uom:'KG'}, {item:'CP-2002', qty:1, uom:'SET'}, {item:'RM-1006', qty:2, uom:'SHEET'}
+    ]},
+  {code:'BOM-FG4002-01', item:'FG-4002', itemName:'Conveyor Motor Drive — Model CMD-500', version:'2.0', qty:1, uom:'PCS', status:'Active', costingRate:15920,
+    components:[
+      {item:'SA-3003', qty:1, uom:'PCS'}, {item:'SA-3001', qty:1, uom:'PCS'}, {item:'RM-1002', qty:5, uom:'KG'},
+      {item:'CP-2004', qty:1, uom:'PCS'}, {item:'CP-2002', qty:2, uom:'SET'}
+    ]},
+  {code:'BOM-FG4003-01', item:'FG-4003', itemName:'Precision Gearbox Unit — Model PG-100', version:'1.0', qty:1, uom:'PCS', status:'Active', costingRate:9640,
+    components:[
+      {item:'SA-3001', qty:1, uom:'PCS'}, {item:'RM-1005', qty:3, uom:'KG'}, {item:'CP-2001', qty:6, uom:'PCS'}, {item:'RM-1006', qty:1, uom:'SHEET'}
+    ]},
+  {code:'BOM-FG4004-01', item:'FG-4004', itemName:'Hydraulic Actuator — Model HA-750', version:'1.1', qty:1, uom:'PCS', status:'Pending Approval', costingRate:20800,
+    components:[
+      {item:'RM-1005', qty:6, uom:'KG'}, {item:'RM-1002', qty:4, uom:'KG'}, {item:'CP-2001', qty:2, uom:'PCS'}, {item:'CP-2004', qty:1, uom:'PCS'}
+    ]},
+  {code:'BOM-SA3001-01', item:'SA-3001', itemName:'Gearbox Sub-Assembly', version:'1.0', qty:1, uom:'PCS', status:'Active', costingRate:2860,
+    components:[ {item:'RM-1005', qty:2, uom:'KG'}, {item:'CP-2001', qty:3, uom:'PCS'}, {item:'CP-2002', qty:1, uom:'SET'} ]},
+  {code:'BOM-SA3002-01', item:'SA-3002', itemName:'Chassis Frame Weldment', version:'1.3', qty:1, uom:'PCS', status:'Active', costingRate:3480,
+    components:[ {item:'RM-1001', qty:14, uom:'KG'}, {item:'RM-1006', qty:1, uom:'SHEET'} ]},
+  {code:'BOM-SA3003-01', item:'SA-3003', itemName:'Motor-Drive Assembly', version:'1.0', qty:1, uom:'PCS', status:'Active', costingRate:5100,
+    components:[ {item:'CP-2003', qty:1, uom:'PCS'}, {item:'CP-2004', qty:1, uom:'PCS'}, {item:'RM-1003', qty:4, uom:'MTR'} ]}
+];
+function bomByCode(c){ return BOMS.find(function(b){return b.code===c;}); }
+const BOM_VERSIONS = [
+  {bom:'BOM-FG4001-01', version:'1.2', date:'2026-05-10', changedBy:'Rakesh Iyer', note:'Updated bearing quantity from 2 to 4', status:'Active'},
+  {bom:'BOM-FG4001-01', version:'1.1', date:'2026-02-14', changedBy:'Rakesh Iyer', note:'Replaced gasket sheet supplier spec', status:'Superseded'},
+  {bom:'BOM-FG4001-01', version:'1.0', date:'2025-10-01', changedBy:'Rakesh Iyer', note:'Initial released version', status:'Superseded'},
+  {bom:'BOM-FG4002-01', version:'2.0', date:'2026-06-02', changedBy:'Meena Pillai', note:'Redesigned drive coupling, added PCB rev C', status:'Active'},
+  {bom:'BOM-FG4002-01', version:'1.0', date:'2025-11-20', changedBy:'Meena Pillai', note:'Initial released version', status:'Superseded'},
+  {bom:'BOM-FG4004-01', version:'1.1', date:'2026-07-08', changedBy:'Rakesh Iyer', note:'Increased SS304 rod quantity for load rating', status:'Pending Approval'}
+];
+/* ============================= ROUTING ============================= */
+const OPERATIONS = [
+  {code:'OP-10', name:'Cutting & Shearing', workCenter:'Sheet Metal Cell 1', setupTime:15, cycleTime:8, status:'Active'},
+  {code:'OP-20', name:'CNC Machining — Turning', workCenter:'CNC Turning Center 1', setupTime:25, cycleTime:14, status:'Active'},
+  {code:'OP-30', name:'CNC Machining — Milling', workCenter:'CNC Milling Center 1', setupTime:20, cycleTime:18, status:'Active'},
+  {code:'OP-40', name:'Welding & Fabrication', workCenter:'Welding Bay 1', setupTime:10, cycleTime:22, status:'Active'},
+  {code:'OP-50', name:'Sub-Assembly', workCenter:'Assembly Line 1', setupTime:5, cycleTime:12, status:'Active'},
+  {code:'OP-60', name:'Final Assembly', workCenter:'Assembly Line 2', setupTime:8, cycleTime:20, status:'Active'},
+  {code:'OP-70', name:'Painting & Surface Finish', workCenter:'Paint Booth 1', setupTime:12, cycleTime:16, status:'Active'},
+  {code:'OP-80', name:'Quality Inspection & Testing', workCenter:'QC Station 1', setupTime:5, cycleTime:10, status:'Active'},
+  {code:'OP-90', name:'Packing & Dispatch Prep', workCenter:'Packing Line 1', setupTime:5, cycleTime:6, status:'Active'}
+];
+const ROUTINGS = [
+  {code:'RT-FG4001', item:'FG-4001', itemName:'Industrial Blower Unit — Model IB-200', operations:['OP-10','OP-30','OP-40','OP-50','OP-60','OP-70','OP-80','OP-90'], status:'Active'},
+  {code:'RT-FG4002', item:'FG-4002', itemName:'Conveyor Motor Drive — Model CMD-500', operations:['OP-20','OP-40','OP-50','OP-60','OP-80','OP-90'], status:'Active'},
+  {code:'RT-FG4003', item:'FG-4003', itemName:'Precision Gearbox Unit — Model PG-100', operations:['OP-20','OP-30','OP-50','OP-60','OP-80','OP-90'], status:'Active'},
+  {code:'RT-FG4004', item:'FG-4004', itemName:'Hydraulic Actuator — Model HA-750', operations:['OP-20','OP-30','OP-40','OP-60','OP-70','OP-80','OP-90'], status:'Pending Approval'}
+];
+function routingByCode(c){ return ROUTINGS.find(function(r){return r.code===c;}); }
+function opByCode(c){ return OPERATIONS.find(function(o){return o.code===c;}); }
+const ROUTING_TEMPLATES = [
+  {name:'Standard Fabrication Routing', operations:'Cutting → Welding → Assembly → QC → Packing', usedBy:6},
+  {name:'CNC Machined Component Routing', operations:'Turning → Milling → Assembly → QC → Packing', usedBy:4},
+  {name:'Painted Assembly Routing', operations:'Assembly → Paint → QC → Packing', usedBy:3},
+  {name:'Sub-Assembly Only Routing', operations:'Assembly → QC', usedBy:3}
+];
+const PRODUCTION_STAGES = [
+  {stage:'Stage 1 — Raw Material Prep', operations:'Cutting & Shearing', avgDuration:'0.5 day'},
+  {stage:'Stage 2 — Machining', operations:'CNC Turning, CNC Milling', avgDuration:'1 day'},
+  {stage:'Stage 3 — Fabrication', operations:'Welding & Fabrication', avgDuration:'1 day'},
+  {stage:'Stage 4 — Assembly', operations:'Sub-Assembly, Final Assembly', avgDuration:'1.5 days'},
+  {stage:'Stage 5 — Finishing', operations:'Painting & Surface Finish', avgDuration:'0.5 day'},
+  {stage:'Stage 6 — Quality & Dispatch', operations:'Quality Inspection, Packing & Dispatch Prep', avgDuration:'0.5 day'}
+];
+
+/* ============================= WORK CENTERS ============================= */
+const WORK_CENTERS = [
+  {code:'WC-01', name:'Sheet Metal Cell 1', plant:'Chennai Plant 3 (Sheet Metal)', machines:2, capacityHrs:16, status:'Active'},
+  {code:'WC-02', name:'CNC Turning Center 1', plant:'Bengaluru Plant 1 (Machining)', machines:3, capacityHrs:24, status:'Active'},
+  {code:'WC-03', name:'CNC Milling Center 1', plant:'Bengaluru Plant 1 (Machining)', machines:2, capacityHrs:16, status:'Active'},
+  {code:'WC-04', name:'Welding Bay 1', plant:'Chennai Plant 3 (Sheet Metal)', machines:4, capacityHrs:32, status:'Active'},
+  {code:'WC-05', name:'Assembly Line 1', plant:'Pune Plant 2 (Assembly)', machines:1, capacityHrs:16, status:'Active'},
+  {code:'WC-06', name:'Assembly Line 2', plant:'Pune Plant 2 (Assembly)', machines:1, capacityHrs:16, status:'Active'},
+  {code:'WC-07', name:'Paint Booth 1', plant:'Pune Plant 2 (Assembly)', machines:1, capacityHrs:8, status:'Under Maintenance'},
+  {code:'WC-08', name:'QC Station 1', plant:'Pune Plant 2 (Assembly)', machines:1, capacityHrs:16, status:'Active'},
+  {code:'WC-09', name:'Packing Line 1', plant:'Pune Plant 2 (Assembly)', machines:1, capacityHrs:16, status:'Active'}
+];
+const MACHINES = [
+  {code:'MC-101', name:'Shearing Machine A', workCenter:'Sheet Metal Cell 1', make:'Amada HFE', year:2019, status:'Running'},
+  {code:'MC-102', name:'Press Brake B', workCenter:'Sheet Metal Cell 1', make:'Amada HDS', year:2020, status:'Idle'},
+  {code:'MC-103', name:'CNC Lathe 1', workCenter:'CNC Turning Center 1', make:'Mazak QT-200', year:2021, status:'Running'},
+  {code:'MC-104', name:'CNC Lathe 2', workCenter:'CNC Turning Center 1', make:'Mazak QT-200', year:2021, status:'Running'},
+  {code:'MC-105', name:'CNC Lathe 3', workCenter:'CNC Turning Center 1', make:'Haas ST-20', year:2018, status:'Under Maintenance'},
+  {code:'MC-106', name:'VMC Milling 1', workCenter:'CNC Milling Center 1', make:'Haas VF-2', year:2020, status:'Running'},
+  {code:'MC-107', name:'VMC Milling 2', workCenter:'CNC Milling Center 1', make:'Haas VF-2', year:2022, status:'Idle'},
+  {code:'MC-108', name:'MIG Welder Station 1', workCenter:'Welding Bay 1', make:'Lincoln PowerMIG', year:2019, status:'Running'},
+  {code:'MC-109', name:'MIG Welder Station 2', workCenter:'Welding Bay 1', make:'Lincoln PowerMIG', year:2019, status:'Running'},
+  {code:'MC-110', name:'Spray Paint Booth Unit', workCenter:'Paint Booth 1', make:'Junair EcoBooth', year:2017, status:'Under Maintenance'}
+];
+const CAPACITY_PLAN = WORK_CENTERS.map(function(w,i){
+  const planned = w.capacityHrs*6; const used = Math.round(planned*(0.55+ (i%4)*0.1));
+  return {workCenter:w.name, plannedHrsWeek:planned, usedHrs:used, freeHrs:planned-used};
+});
+const SHIFTS = [
+  {name:'Shift A (06:00–14:00)', workCenter:'CNC Turning Center 1', operators:6, status:'Active'},
+  {name:'Shift B (14:00–22:00)', workCenter:'CNC Turning Center 1', operators:5, status:'Active'},
+  {name:'Shift C (22:00–06:00)', workCenter:'CNC Turning Center 1', operators:3, status:'Active'},
+  {name:'Shift A (06:00–14:00)', workCenter:'Welding Bay 1', operators:8, status:'Active'},
+  {name:'Shift B (14:00–22:00)', workCenter:'Welding Bay 1', operators:6, status:'Active'},
+  {name:'Shift A (08:00–17:00)', workCenter:'Assembly Line 1', operators:10, status:'Active'},
+  {name:'Shift A (08:00–17:00)', workCenter:'Assembly Line 2', operators:9, status:'Active'}
+];
+const MAINTENANCE_SCHEDULE = [
+  {machine:'CNC Lathe 3', type:'Preventive — Quarterly Service', scheduled:'2026-07-16', assignedTo:'Vendor — Mazak Service Team', status:'In Progress'},
+  {machine:'Spray Paint Booth Unit', type:'Breakdown — Filter Replacement', scheduled:'2026-07-15', assignedTo:'Internal Maintenance Team', status:'In Progress'},
+  {machine:'Press Brake B', type:'Preventive — Monthly Lubrication', scheduled:'2026-07-20', assignedTo:'Internal Maintenance Team', status:'Scheduled'},
+  {machine:'VMC Milling 2', type:'Preventive — Quarterly Calibration', scheduled:'2026-07-25', assignedTo:'Vendor — Haas Service Team', status:'Scheduled'},
+  {machine:'MIG Welder Station 1', type:'Preventive — Annual Inspection', scheduled:'2026-08-05', assignedTo:'Internal Maintenance Team', status:'Scheduled'},
+  {machine:'CNC Lathe 1', type:'Breakdown — Spindle Bearing Replaced', scheduled:'2026-06-28', assignedTo:'Vendor — Mazak Service Team', status:'Completed'}
+];
+/* ============================= PRODUCTION PLANNING ============================= */
+const PRODUCTION_PLANS = [
+  {code:'PP-2026-071', name:'July 2026 — Blower & Gearbox Plan', period:'01–31 Jul 2026', items:[['FG-4001',40],['FG-4003',35]], status:'Released'},
+  {code:'PP-2026-072', name:'July 2026 — Conveyor Drive Plan', period:'01–31 Jul 2026', items:[['FG-4002',22]], status:'Released'},
+  {code:'PP-2026-073', name:'August 2026 — Hydraulic Actuator Plan', period:'01–31 Aug 2026', items:[['FG-4004',18]], status:'Pending Approval'},
+  {code:'PP-2026-074', name:'August 2026 — Combined Plan', period:'01–31 Aug 2026', items:[['FG-4001',45],['FG-4002',25],['FG-4003',30]], status:'Draft'}
+];
+const PRODUCTION_CALENDAR = [
+  {date:'2026-07-14', event:'WO-8841 — Blower IB-200 (Qty 10) scheduled start', type:'Work Order'},
+  {date:'2026-07-15', event:'WO-8842 — Gearbox PG-100 (Qty 15) scheduled start', type:'Work Order'},
+  {date:'2026-07-16', event:'Preventive maintenance — CNC Lathe 3', type:'Maintenance'},
+  {date:'2026-07-17', event:'WO-8840 — Conveyor Drive CMD-500 (Qty 8) planned completion', type:'Work Order'},
+  {date:'2026-07-20', event:'Monthly production review meeting', type:'Meeting'},
+  {date:'2026-07-22', event:'WO-8843 — Hydraulic Actuator HA-750 (Qty 6) scheduled start', type:'Work Order'},
+  {date:'2026-07-31', event:'July production plan closing & variance review', type:'Planning'}
+];
+const MATERIAL_PLANNING = [
+  {item:'RM-1001', name:'Mild Steel Sheet 2mm', required:1840, inStock:12400, shortfall:0, action:'Sufficient Stock'},
+  {item:'RM-1002', name:'Aluminium Billet 6061', required:2600, inStock:3200, shortfall:0, action:'Sufficient Stock'},
+  {item:'RM-1005', name:'Stainless Steel Rod SS304', required:2340, inStock:2100, shortfall:240, action:'Raise Purchase Requisition'},
+  {item:'CP-2003', name:'DC Motor 12V 150W', required:420, inStock:360, shortfall:60, action:'Raise Purchase Requisition'},
+  {item:'CP-2004', name:'PCB Control Board Rev C', required:560, inStock:520, shortfall:40, action:'Raise Purchase Requisition'},
+  {item:'RM-1006', name:'Rubber Gasket Sheet', required:610, inStock:640, shortfall:0, action:'Sufficient Stock'}
+];
+
+/* ============================= WORK ORDERS ============================= */
+const WORK_ORDERS = [
+  {no:'WO-8838', item:'FG-4003', itemName:'Precision Gearbox Unit — Model PG-100', bom:'BOM-FG4003-01', qty:20, produced:20, plant:'Pune Plant 2 (Assembly)', start:'2026-07-02', end:'2026-07-06', status:'Closed'},
+  {no:'WO-8839', item:'FG-4001', itemName:'Industrial Blower Unit — Model IB-200', bom:'BOM-FG4001-01', qty:15, produced:15, plant:'Pune Plant 2 (Assembly)', start:'2026-07-04', end:'2026-07-09', status:'Closed'},
+  {no:'WO-8840', item:'FG-4002', itemName:'Conveyor Motor Drive — Model CMD-500', bom:'BOM-FG4002-01', qty:8, produced:5, plant:'Pune Plant 2 (Assembly)', start:'2026-07-10', end:'2026-07-17', status:'In Progress'},
+  {no:'WO-8841', item:'FG-4001', itemName:'Industrial Blower Unit — Model IB-200', bom:'BOM-FG4001-01', qty:10, produced:0, plant:'Pune Plant 2 (Assembly)', start:'2026-07-14', end:'2026-07-19', status:'Released'},
+  {no:'WO-8842', item:'FG-4003', itemName:'Precision Gearbox Unit — Model PG-100', bom:'BOM-FG4003-01', qty:15, produced:0, plant:'Pune Plant 2 (Assembly)', start:'2026-07-15', end:'2026-07-20', status:'Released'},
+  {no:'WO-8843', item:'FG-4004', itemName:'Hydraulic Actuator — Model HA-750', bom:'BOM-FG4004-01', qty:6, produced:0, plant:'Pune Plant 2 (Assembly)', start:'2026-07-22', end:'2026-07-29', status:'Draft'}
+];
+function woByNo(no){ return WORK_ORDERS.find(function(w){return w.no===no;}); }
+
+/* ============================= JOB CARDS ============================= */
+const JOB_CARDS = [
+  {code:'JC-9201', wo:'WO-8840', operation:'OP-20', operator:'Suresh Babu', workCenter:'CNC Turning Center 1', qty:8, completed:5, status:'In Progress'},
+  {code:'JC-9202', wo:'WO-8840', operation:'OP-40', operator:'Naveen Kumar', workCenter:'Welding Bay 1', qty:8, completed:5, status:'In Progress'},
+  {code:'JC-9203', wo:'WO-8840', operation:'OP-50', operator:'Deepa Rani', workCenter:'Assembly Line 1', qty:8, completed:5, status:'In Progress'},
+  {code:'JC-9204', wo:'WO-8840', operation:'OP-60', operator:'Deepa Rani', workCenter:'Assembly Line 2', qty:8, completed:3, status:'In Progress'},
+  {code:'JC-9205', wo:'WO-8840', operation:'OP-80', operator:'Ajay Menon', workCenter:'QC Station 1', qty:8, completed:2, status:'In Progress'},
+  {code:'JC-9206', wo:'WO-8840', operation:'OP-90', operator:'Ravi Teja', workCenter:'Packing Line 1', qty:8, completed:0, status:'Pending'},
+  {code:'JC-9207', wo:'WO-8841', operation:'OP-10', operator:'Suresh Babu', workCenter:'Sheet Metal Cell 1', qty:10, completed:0, status:'Pending'},
+  {code:'JC-9208', wo:'WO-8841', operation:'OP-30', operator:'Naveen Kumar', workCenter:'CNC Milling Center 1', qty:10, completed:0, status:'Pending'},
+  {code:'JC-9209', wo:'WO-8842', operation:'OP-20', operator:'Suresh Babu', workCenter:'CNC Turning Center 1', qty:15, completed:0, status:'Pending'}
+];
+function jcByCode(c){ return JOB_CARDS.find(function(j){return j.code===c;}); }
+const OPERATOR_ASSIGNMENTS = [
+  {operator:'Suresh Babu', skill:'CNC Machining', workCenter:'CNC Turning Center 1', shift:'Shift A (06:00–14:00)', status:'Assigned'},
+  {operator:'Naveen Kumar', skill:'Welding & Milling', workCenter:'Welding Bay 1', shift:'Shift A (06:00–14:00)', status:'Assigned'},
+  {operator:'Deepa Rani', skill:'Assembly', workCenter:'Assembly Line 1', shift:'Shift A (08:00–17:00)', status:'Assigned'},
+  {operator:'Ajay Menon', skill:'Quality Inspection', workCenter:'QC Station 1', shift:'Shift A (08:00–17:00)', status:'Assigned'},
+  {operator:'Ravi Teja', skill:'Packing & Dispatch', workCenter:'Packing Line 1', shift:'Shift A (08:00–17:00)', status:'Assigned'},
+  {operator:'Kiran Rao', skill:'CNC Machining', workCenter:'CNC Milling Center 1', shift:'Shift B (14:00–22:00)', status:'Available'}
+];
+const TIME_LOGS = [
+  {jobCard:'JC-9201', operator:'Suresh Babu', date:'2026-07-14', clockIn:'06:05', clockOut:'14:02', hours:7.95, status:'Logged'},
+  {jobCard:'JC-9202', operator:'Naveen Kumar', date:'2026-07-14', clockIn:'06:10', clockOut:'14:00', hours:7.83, status:'Logged'},
+  {jobCard:'JC-9203', operator:'Deepa Rani', date:'2026-07-14', clockIn:'08:00', clockOut:'16:45', hours:8.75, status:'Logged'},
+  {jobCard:'JC-9204', operator:'Deepa Rani', date:'2026-07-13', clockIn:'08:05', clockOut:'17:10', hours:9.08, status:'Logged'},
+  {jobCard:'JC-9205', operator:'Ajay Menon', date:'2026-07-13', clockIn:'09:00', clockOut:'15:30', hours:6.5, status:'Logged'}
+];
+const MACHINE_ALLOCATIONS = [
+  {jobCard:'JC-9201', machine:'CNC Lathe 1', allocatedFrom:'2026-07-14 06:00', allocatedTo:'2026-07-14 14:00', status:'Active'},
+  {jobCard:'JC-9202', machine:'MIG Welder Station 1', allocatedFrom:'2026-07-14 06:00', allocatedTo:'2026-07-14 14:00', status:'Active'},
+  {jobCard:'JC-9207', machine:'Shearing Machine A', allocatedFrom:'2026-07-16 06:00', allocatedTo:'2026-07-16 14:00', status:'Scheduled'},
+  {jobCard:'JC-9208', machine:'VMC Milling 1', allocatedFrom:'2026-07-16 14:00', allocatedTo:'2026-07-16 22:00', status:'Scheduled'}
+];
+/* ============================= SHOP FLOOR ============================= */
+const PROD_MONITORING = WORK_ORDERS.filter(function(w){return w.status==='In Progress'||w.status==='Released';}).map(function(w){
+  return {wo:w.no, item:w.itemName, currentStage: w.status==='In Progress'?'Assembly (OP-60)':'Awaiting Material Issue', qty:w.qty, produced:w.produced, status:w.status};
+});
+const MATERIAL_ISSUES = [
+  {no:'MI-5501', wo:'WO-8840', item:'CP-2003', itemName:'DC Motor 12V 150W', qty:8, date:'2026-07-10', issuedBy:'Store Keeper — Ganesh', status:'Issued'},
+  {no:'MI-5502', wo:'WO-8840', item:'RM-1002', itemName:'Aluminium Billet 6061', qty:40, date:'2026-07-10', issuedBy:'Store Keeper — Ganesh', status:'Issued'},
+  {no:'MI-5503', wo:'WO-8840', item:'CP-2002', itemName:'M8 Hex Bolt (Set of 100)', qty:16, date:'2026-07-11', issuedBy:'Store Keeper — Ganesh', status:'Issued'},
+  {no:'MI-5504', wo:'WO-8841', item:'RM-1001', itemName:'Mild Steel Sheet 2mm', qty:80, date:'2026-07-14', issuedBy:'Store Keeper — Lakshmi', status:'Pending'},
+  {no:'MI-5505', wo:'WO-8842', item:'RM-1005', itemName:'Stainless Steel Rod SS304', qty:45, date:'2026-07-15', issuedBy:'Store Keeper — Lakshmi', status:'Pending'}
+];
+const MATERIAL_RETURNS = [
+  {no:'MR-1201', wo:'WO-8839', item:'RM-1006', itemName:'Rubber Gasket Sheet', qty:2, reason:'Excess material after cutting', date:'2026-07-09', status:'Returned to Store'},
+  {no:'MR-1202', wo:'WO-8838', item:'CP-2001', itemName:'Bearing 6205-2RS', qty:3, reason:'Damaged during handling', date:'2026-07-05', status:'Returned — Scrap'}
+];
+const FG_RECEIPTS = [
+  {no:'FGR-3301', wo:'WO-8838', item:'FG-4003', itemName:'Precision Gearbox Unit — Model PG-100', qty:20, date:'2026-07-06', qcStatus:'Passed', status:'Received into Stock'},
+  {no:'FGR-3302', wo:'WO-8839', item:'FG-4001', itemName:'Industrial Blower Unit — Model IB-200', qty:15, date:'2026-07-09', qcStatus:'Passed', status:'Received into Stock'},
+  {no:'FGR-3303', wo:'WO-8840', item:'FG-4002', itemName:'Conveyor Motor Drive — Model CMD-500', qty:5, date:'2026-07-14', qcStatus:'Passed', status:'Partial Receipt'}
+];
+
+/* ============================= PRODUCTION COSTING ============================= */
+const LABOR_COST = WORK_ORDERS.map(function(w,i){
+  const hrs = w.qty*1.8; const rate=180; return {wo:w.no, item:w.itemName, hours:Math.round(hrs), rate:rate, cost:Math.round(hrs*rate)};
+});
+const MACHINE_COST = WORK_ORDERS.map(function(w){
+  const hrs = w.qty*1.2; const rate=340; return {wo:w.no, item:w.itemName, hours:Math.round(hrs), rate:rate, cost:Math.round(hrs*rate)};
+});
+const MATERIAL_COST = WORK_ORDERS.map(function(w){
+  const bom = bomByCode(w.bom); const unitCost = bom? bom.costingRate : 5000; return {wo:w.no, item:w.itemName, qty:w.qty, unitCost:unitCost, cost:unitCost*w.qty};
+});
+const OVERHEAD_COST = WORK_ORDERS.map(function(w){
+  const base = w.qty*420; return {wo:w.no, item:w.itemName, basis:'Machine Hours', rate:'22% of Direct Cost', cost:base};
+});
+const COST_SUMMARY = WORK_ORDERS.map(function(w,i){
+  const mat = MATERIAL_COST[i].cost, lab = LABOR_COST[i].cost, mac = MACHINE_COST[i].cost, ovh = OVERHEAD_COST[i].cost;
+  const total = mat+lab+mac+ovh; const perUnit = w.qty? Math.round(total/w.qty):0;
+  return {wo:w.no, item:w.itemName, material:mat, labor:lab, machine:mac, overhead:ovh, total:total, perUnit:perUnit};
+});
+
+/* ============================= MACHINE UTILIZATION ============================= */
+const UTILIZATION_LOGS = MACHINES.map(function(m,i){
+  const avail = 480; const runtime = Math.round(avail*(0.55+(i%5)*0.08));
+  return {machine:m.name, workCenter:m.workCenter, date:'2026-07-14', availableMins:avail, runtimeMins:runtime, utilPct:Math.round(runtime/avail*100)};
+});
+const DOWNTIME_LOGS = [
+  {machine:'CNC Lathe 3', reason:'Spindle bearing wear — vendor called', start:'2026-07-14 09:20', end:'2026-07-16 18:00', durationHrs:56.7, category:'Breakdown'},
+  {machine:'Spray Paint Booth Unit', reason:'Filter clogged — replacement in progress', start:'2026-07-15 07:00', end:'2026-07-15 15:00', durationHrs:8, category:'Breakdown'},
+  {machine:'Press Brake B', reason:'Awaiting job change-over tooling', start:'2026-07-14 11:00', end:'2026-07-14 11:45', durationHrs:0.75, category:'Changeover'},
+  {machine:'VMC Milling 2', reason:'No job scheduled — idle capacity', start:'2026-07-14 06:00', end:'2026-07-14 14:00', durationHrs:8, category:'Idle'},
+  {machine:'CNC Lathe 2', reason:'Operator break / shift changeover', start:'2026-07-14 14:00', end:'2026-07-14 14:30', durationHrs:0.5, category:'Changeover'}
+];
+const OEE_DATA = MACHINES.map(function(m,i){
+  const availability = Math.round(70+(i%4)*7);
+  const performance = Math.round(75+(i%5)*4);
+  const quality = Math.round(92+(i%3)*2);
+  const oee = Math.round(availability*performance*quality/10000);
+  return {machine:m.name, workCenter:m.workCenter, availability:availability, performance:performance, quality:quality, oee:oee};
+});
+/* ============================= AUDIT / ADMIN ============================= */
+const AUDIT_LOGS = [
+  {ts:'2026-07-14 09:12', actor:'Rakesh Iyer', action:'Released work order', entity:'WO-8841 — Industrial Blower Unit', module:'Work Orders', ip:'103.21.9.44'},
+  {ts:'2026-07-14 08:40', actor:'Deepa Rani', action:'Logged operation completion', entity:'JC-9204 — Final Assembly', module:'Job Cards', ip:'103.21.9.61'},
+  {ts:'2026-07-13 17:22', actor:'Store Keeper — Ganesh', action:'Issued material to work order', entity:'MI-5503 — M8 Hex Bolt Set', module:'Shop Floor', ip:'103.21.9.51'},
+  {ts:'2026-07-13 15:05', actor:'Meena Pillai', action:'Approved BOM revision', entity:'BOM-FG4002-01 v2.0', module:'Bill of Materials', ip:'103.21.9.12'},
+  {ts:'2026-07-12 11:30', actor:'System', action:'Updated OEE calculation', entity:'CNC Lathe 1 — Daily OEE', module:'Machine Utilization', ip:'—'},
+  {ts:'2026-07-11 16:18', actor:'Rakesh Iyer', action:'Created production plan', entity:'PP-2026-073', module:'Production Planning', ip:'103.21.9.44'},
+  {ts:'2026-07-10 10:05', actor:'Ajay Menon', action:'Recorded finished goods receipt', entity:'FGR-3302 — Blower Unit IB-200', module:'Shop Floor', ip:'103.21.9.70'}
+];
+const RBAC_COLS = ['BOM','Routing','Work Centers','Production Plans','Work Orders','Job Cards','Material Issue','Costing','Reports'];
+const RBAC_MATRIX = [
+  {role:'Plant Manager', vals:['A','A','A','A','A','A','A','A','A']},
+  {role:'Production Planner', vals:['V','V','V','A','A','V','V','V','A']},
+  {role:'Shop Floor Supervisor', vals:['V','V','V','V','E','A','A','V','V']},
+  {role:'Machine Operator', vals:['N','V','V','N','V','E','V','N','N']},
+  {role:'Store Keeper', vals:['V','N','N','V','V','V','A','N','V']},
+  {role:'Cost Accountant', vals:['V','V','N','V','V','V','V','A','A']}
+];
+
+/* ============================= CORE HELPERS ============================= */
+function pageHeader(title, sub, actionsHtml){
+  return '<div class="page-header"><div><h1 class="page-title">'+title+'</h1>'+(sub?'<div class="page-sub">'+sub+'</div>':'')+'</div><div class="page-actions">'+(actionsHtml||'')+'</div></div>';
+}
+function tabbar(tabs, group){
+  return '<div data-tabgroup="'+group+'"><div class="tabbar">'+tabs.map(function(t,i){return '<div class="tabbtn'+(i===0?' active':'')+'" data-tab="'+t.id+'">'+t.label+'</div>';}).join('')+'</div>';
+}
+function tableHtml(headers, rows, opts){
+  opts=opts||{};
+  if(!rows.length) return '<div class="empty">No records match your search or filters.</div>';
+  let thead='<thead><tr>'+headers.map(function(h,i){return '<th'+(opts.numCols&&opts.numCols.indexOf(i)>-1?' class="num"':'')+'>'+h+'</th>';}).join('')+'</tr></thead>';
+  let tbody='<tbody>'+rows.map(function(r,ri){
+    return '<tr'+(opts.rowClick?' class="row-click" onclick="'+opts.rowClick(ri)+'"':'')+'>'+r.map(function(c,i){return '<td'+(opts.numCols&&opts.numCols.indexOf(i)>-1?' class="num"':'')+'>'+c+'</td>';}).join('')+'</tr>';
+  }).join('')+'</tbody>';
+  return '<table>'+thead+tbody+'</table>';
+}
+function toolbar(id, placeholder, filterSelects, extraBtns){
+  return '<div class="table-toolbar"><div class="search-input">'+ic('search')+'<input placeholder="'+placeholder+'" oninput="genericFilter(\''+id+'\', this.value)"/></div>'+
+    (filterSelects||[]).map(function(f){ return '<select class="select-filter">'+f.map(function(o){return '<option>'+o+'</option>';}).join('')+'</select>'; }).join('') +
+    '<button class="btn btn-secondary btn-sm">'+ic('filter')+'More Filters</button>'+
+    '<div class="grow"></div>'+(extraBtns||'')+'</div>';
+}
+function pager(count, total){
+  return '<div class="pager"><span>Showing '+count+' of '+total+' records</span><div class="pgbtn"><button onclick="toast(&quot;This is the first page.&quot;)">Previous</button><button onclick="toast(&quot;No further pages in this prototype dataset.&quot;)">Next</button></div></div>';
+}
+function badgeFor(status){
+  const map = {
+    Active:'b-green', Approved:'b-green', Released:'b-blue', Closed:'b-green', Completed:'b-green', Passed:'b-green', Issued:'b-green', 'Received into Stock':'b-green', Running:'b-green', Assigned:'b-green', Logged:'b-green',
+    Pending:'b-amber', 'Pending Approval':'b-amber', Draft:'b-gray', 'In Progress':'b-blue', Scheduled:'b-blue', Available:'b-blue', 'Partial Receipt':'b-amber', Idle:'b-amber',
+    Superseded:'b-gray', 'Under Maintenance':'b-red', 'Returned — Scrap':'b-red', 'Returned to Store':'b-blue'
+  };
+  return '<span class="badge '+(map[status]||'b-gray')+'">'+status+'</span>';
+}
+function chip(t){ return '<span class="chip">'+t+'</span>'; }
+function kv(pairs){ return '<div class="kv-grid">'+pairs.map(function(p){ return '<div class="kv"><label>'+p[0]+'</label><b>'+p[1]+'</b></div>'; }).join('')+'</div>'; }
+function field(label, type, opts, full){
+  let input;
+  if(type==='select'){ input='<select>'+(Array.isArray(opts)?opts:[]).map(function(o){return '<option>'+o+'</option>';}).join('')+'</select>'; }
+  else if(type==='textarea'){ input='<textarea rows="3" placeholder="'+(typeof opts==='string'?opts:'')+'"></textarea>'; }
+  else { input='<input type="'+type+'" placeholder="'+(typeof opts==='string'?opts:'')+'"/>'; }
+  return '<div class="field'+(full?' full':'')+'"><label>'+label+'</label>'+input+'</div>';
+}
+function entCell(name, sub){ return '<div class="cell-ent"><div class="avatar">'+initials(name)+'</div><div class="meta"><b>'+name+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div></div>'; }
+function gaugeSVG(pct, color){
+  const r=50, c=2*Math.PI*r, off=c*(1-pct/100);
+  return '<div class="gauge"><svg viewBox="0 0 120 120" width="120" height="120"><circle cx="60" cy="60" r="'+r+'" fill="none" stroke="var(--bg)" stroke-width="12"/>'+
+    '<circle cx="60" cy="60" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="12" stroke-dasharray="'+c+'" stroke-dashoffset="'+off+'" stroke-linecap="round"/></svg><div class="val">'+pct+'%</div></div>';
+}
+/* ============================= DATA-DRIVEN TABLE REGISTRY ============================= */
+const TABLE_REG = {};
+function tableHtmlObjs(headers, rowObjs, opts){
+  opts=opts||{};
+  if(!rowObjs.length) return '<div class="empty">No records match your search or filters.</div>';
+  let thead='<thead><tr><th style="width:34px;"><input type="checkbox" onclick="event.stopPropagation()"/></th>'+headers.map(function(h,i){return '<th'+(opts.numCols&&opts.numCols.indexOf(i)>-1?' class="num"':'')+'>'+h+'</th>';}).join('')+'<th></th></tr></thead>';
+  let tbody='<tbody>'+rowObjs.map(function(r){
+    return '<tr'+(r.onclick?' class="row-click" onclick="'+r.onclick+'"':'')+'><td><input type="checkbox" onclick="event.stopPropagation()"/></td>'+r.cells.map(function(c,i){return '<td'+(opts.numCols&&opts.numCols.indexOf(i)>-1?' class="num"':'')+'>'+c+'</td>';}).join('')+
+      '<td><button class="icon-btn" style="width:30px;height:30px;" onclick="event.stopPropagation();'+(r.onclick||'')+'">'+ic('eye')+'</button></td></tr>';
+  }).join('')+'</tbody>';
+  return '<table>'+thead+tbody+'</table>';
+}
+function buildRows(id, data){ const reg=TABLE_REG[id]; return data.map(function(d){ return reg.rowFn(d); }); }
+function registerTable(id, headers, data, rowFn, opts){
+  TABLE_REG[id] = {headers:headers, data:data, rowFn:rowFn, opts:opts||{}};
+  return '<div id="tblwrap-'+id+'">'+tableHtmlObjs(headers, buildRows(id,data), opts)+'</div>';
+}
+function genericFilter(id, q){
+  const reg=TABLE_REG[id]; if(!reg) return;
+  q=String(q).toLowerCase();
+  const filtered=reg.data.filter(function(d){ return JSON.stringify(d).toLowerCase().indexOf(q)>-1; });
+  const el=document.getElementById('tblwrap-'+id);
+  if(el) el.outerHTML='<div id="tblwrap-'+id+'">'+tableHtmlObjs(reg.headers, filtered.map(function(d){return reg.rowFn(d);}), reg.opts)+'</div>';
+}
+
+/* ============================= MODAL ============================= */
+function openModal(title, bodyHtml, footHtml){
+  const root=document.getElementById('modal-root');
+  root.innerHTML='<div class="modal-box"><div class="modal-head"><h3>'+title+'</h3><button class="icon-btn" onclick="closeModal()">'+ic('x')+'</button></div>'+
+    '<div class="modal-body">'+bodyHtml+'</div>'+(footHtml?'<div class="modal-foot">'+footHtml+'</div>':'')+'</div>';
+  root.classList.remove('hidden');
+  initTabs(root); initAccordions(root);
+}
+function closeModal(){ document.getElementById('modal-root').classList.add('hidden'); }
+function confirmDelete(entityLabel, name){
+  openModal('Delete '+entityLabel+'?',
+    '<div class="hstack" style="align-items:flex-start;gap:14px;"><div class="stat-icon" style="background:var(--red-bg);color:var(--red);flex:none;">'+ic('alert')+'</div>'+
+    '<div><p style="margin:0 0 6px;font-size:13.5px;">This will permanently delete <b>'+esc(name)+'</b> from '+entityLabel+'.</p><p class="muted" style="font-size:12.3px;margin:0;">This action cannot be undone. Related transactions may block deletion in a live system.</p></div></div>',
+    '<button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-danger" onclick="closeModal();toast(&quot;'+esc(name)+' deleted.&quot;)">'+ic('trash')+'Delete</button>'
+  );
+}
+
+/* ============================= RIGHT DRAWER ============================= */
+function openDrawer(title, sub, overviewPairs, opts){
+  opts=opts||{};
+  const root=document.getElementById('drawer-root');
+  const activity=opts.activity||defaultActivity();
+  const attachments=opts.attachments||defaultAttachments();
+  const comments=opts.comments||defaultComments();
+  const tabs=['Overview','Activity','Attachments','Comments','Audit Log'];
+  let html='<div class="drawer-box"><div class="drawer-head"><div><h3>'+title+'</h3><span>'+(sub||'')+'</span></div><button class="icon-btn" onclick="closeDrawer()">'+ic('x')+'</button></div>';
+  html+='<div class="drawer-body"><div data-tabgroup="dr"><div class="tabbar">'+tabs.map(function(t,i){return '<div class="tabbtn'+(i===0?' active':'')+'" data-tab="dr-'+i+'">'+t+'</div>';}).join('')+'</div>';
+  html+='<div class="tabpanel active" data-tab="dr-0">'+kv(overviewPairs)+(opts.extra||'')+'</div>';
+  html+='<div class="tabpanel" data-tab="dr-1">'+activity.map(function(a){
+    return '<div class="activity"><div class="a-icon" style="background:'+a.bg+';color:'+a.fg+';">'+ic(a.icon)+'</div><div><b>'+a.title+'</b><br><span>'+a.when+'</span></div></div>';
+  }).join('')+'</div>';
+  html+='<div class="tabpanel" data-tab="dr-2">'+attachments.map(function(a){
+    return '<div class="attach-row"><div class="a-ico">'+ic('file')+'</div><div style="flex:1;"><b>'+a.name+'</b><span>'+a.meta+'</span></div><button class="icon-btn" style="width:30px;height:30px;">'+ic('download')+'</button></div>';
+  }).join('')+'<button class="btn btn-secondary btn-sm" style="margin-top:6px;">'+ic('upload')+'Upload Attachment</button></div>';
+  html+='<div class="tabpanel" data-tab="dr-3">'+comments.map(function(c){
+    return '<div class="comment"><div class="avatar round" style="width:30px;height:30px;font-size:11px;">'+initials(c.by)+'</div><div class="c-body"><b>'+c.by+'</b> <span>'+c.when+'</span><p>'+c.text+'</p></div></div>';
+  }).join('')+'<div class="field full" style="margin-top:10px;"><textarea rows="2" placeholder="Add a comment…"></textarea></div><button class="btn btn-primary btn-sm" onclick="toast(&quot;Comment added.&quot;)">'+ic('msg')+'Post Comment</button></div>';
+  html+='<div class="tabpanel" data-tab="dr-4"><div class="table-wrap">'+tableHtml(['Timestamp','Actor','Action'], AUDIT_LOGS.slice(0,4).map(function(a){return [a.ts,a.actor,a.action];}))+'</div></div>';
+  html+='</div></div>'+(opts.foot!==false ? '<div class="drawer-foot"><button class="btn btn-secondary" onclick="closeDrawer()">Close</button>'+(opts.footBtns||'<button class="btn btn-secondary">'+ic('edit')+'Edit</button><button class="btn btn-primary">'+ic('check')+'Approve</button>') +'</div>' : '')+'</div>';
+  root.innerHTML=html;
+  root.classList.remove('hidden');
+  initTabs(root);
+}
+function closeDrawer(){ document.getElementById('drawer-root').classList.add('hidden'); }
+function defaultActivity(){
+  return [
+    {icon:'check', bg:'var(--green-bg)', fg:'var(--green)', title:'Record created', when:'2026-07-02 · Rakesh Iyer'},
+    {icon:'edit', bg:'var(--blue-50)', fg:'var(--blue-600)', title:'Details updated', when:'2026-07-08 · Rakesh Iyer'},
+    {icon:'msg', bg:'var(--amber-bg)', fg:'var(--amber)', title:'Comment added by Plant Manager', when:'2026-07-11 · Meena Pillai'}
+  ];
+}
+function defaultAttachments(){ return [{name:'Process_Drawing.pdf', meta:'312 KB · Uploaded 2026-07-05'},{name:'Inspection_Checklist.pdf', meta:'96 KB · Uploaded 2026-07-06'}]; }
+function defaultComments(){ return [{by:'Rakesh Iyer', when:'2026-07-09', text:'Confirmed dimensions against latest drawing revision.'},{by:'Meena Pillai', when:'2026-07-10', text:'Approved for release to shop floor.'}]; }
+function approvalStepperHtml(chain, current){
+  let reached=false;
+  return '<div class="stepper">'+chain.map(function(step,i){
+    let cls='done'; if(step===current){ cls='active'; reached=true; } else if(reached){ cls='pending'; }
+    return '<div class="step '+cls+'">'+(i<chain.length-1?'<div class="step-line"></div>':'')+
+      '<div class="step-dot">'+(cls==='done'?ic('check'):(i+1))+'</div><div class="step-body"><b>'+step+'</b><span>'+(cls==='done'?'Completed':(cls==='active'?'Awaiting action':'Not started'))+'</span></div></div>';
+  }).join('')+'</div>';
+}
+
+/* ============================= ROUTER / WIRING ============================= */
+function showView(id, navId){
+  document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
+  const target=document.getElementById('view-'+id);
+  if(target) target.classList.add('active');
+  const active=navId||id;
+  document.querySelectorAll('.nav-item').forEach(function(n){ n.classList.toggle('active', n.getAttribute('data-nav')===active); });
+  const mainEl=document.querySelector('.main'); if(mainEl) mainEl.scrollTop=0;
+}
+function initTabs(root){
+  (root||document).querySelectorAll('.tabbar').forEach(function(bar){
+    bar.querySelectorAll('.tabbtn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        const group=bar.closest('.view')||bar.closest('.modal-box')||bar.closest('.drawer-box')||document;
+        group.querySelectorAll('.tabbtn').forEach(function(b){ b.classList.remove('active'); });
+        btn.classList.add('active');
+        group.querySelectorAll('.tabpanel').forEach(function(p){ p.classList.toggle('active', p.getAttribute('data-tab')===btn.getAttribute('data-tab')); });
+      });
+    });
+  });
+}
+function initAccordions(root){
+  (root||document).querySelectorAll('.acc-head').forEach(function(h){
+    h.addEventListener('click', function(){ h.parentElement.classList.toggle('open'); });
+  });
+}
+function toggleSidebar(){ document.getElementById('sidebar').classList.toggle('collapsed'); }
+function onCompanyChange(v){ CURRENT_COMPANY=v; toast('Switched active company to '+v+'.'); }
+function globalSearch(q){ if(q && q.length>2) toast('Searching "'+q+'" across BOMs, work orders, job cards… (prototype)'); }
+
+/* ============================= SIDEBAR / TOPBAR ============================= */
+function renderSidebar(){
+  let html='<div class="sidebar-brand" onclick="toggleSidebar()"><div class="brand-mark">IM</div><b>IMPACGO Make</b></div>';
+  html+='<div class="sidebar-tenant"><b>'+CURRENT_COMPANY+'</b>Pune Plant 2 (Assembly)</div>';
+  html+='<div class="nav-scroll">';
+  NAV.forEach(function(group){
+    if(group.group) html+='<div class="nav-group-label">'+group.group+'</div>';
+    group.items.forEach(function(item){
+      html+='<div class="nav-item" data-nav="'+item.id+'" onclick="showView(\''+item.id+'\')">'+ic(item.icon)+'<span>'+item.label+'</span>'+(item.count!=null?'<span class="count">'+item.count+'</span>':'')+'</div>';
+    });
+  });
+  html+='</div><div class="sidebar-foot">'+
+    '<div class="sidebar-user" onclick="showView(\'admin\')"><div class="avatar round" style="background:#4f7bf5;color:#fff;">RI</div><div><div class="u-name">Rakesh Iyer</div><div class="u-role">Production Planner</div></div></div>'+
+    '<div class="logout-item" onclick="toast(&quot;Signed out of IMPACGO Make (prototype).&quot;)">'+ic('logout')+'<span>Sign Out</span></div></div>';
+  document.getElementById('sidebar').innerHTML=html;
+}
+function renderTopbar(){
+  let html='<button class="icon-btn" onclick="toggleSidebar()">'+ic('more')+'</button>'+
+    '<div class="topbar-search">'+ic('search')+'<input placeholder="Search BOMs, work orders, job cards, machines…" oninput="globalSearch(this.value)"/></div>'+
+    '<div class="switcher"><span class="swlabel">Company</span><select onchange="onCompanyChange(this.value)">'+COMPANIES.map(function(c){return '<option'+(c===CURRENT_COMPANY?' selected':'')+'>'+c+'</option>';}).join('')+'</select></div>'+
+    '<div class="topbar-actions">'+
+    '<button class="icon-btn" title="Notifications" onclick="toggleNotif()">'+ic('bell')+'<span class="dot"></span></button>'+
+    '<button class="icon-btn" title="Alerts" onclick="showView(\'workspace\')">'+ic('flag')+'<span class="dot"></span></button>'+
+    '<div class="topbar-profile" onclick="showView(\'admin\')"><div class="avatar round" style="background:#4f7bf5;color:#fff;">RI</div><div><div style="font-size:12.5px;font-weight:700;">Rakesh Iyer</div><div style="font-size:11px;color:var(--text-faint);">Production Planner</div></div>'+ic('chevdown')+'</div>'+
+    '</div>';
+  document.getElementById('topbar').innerHTML=html;
+}
+function toggleNotif(){ toast('5 items need your attention — job card delays, material shortfalls & maintenance overdue.'); }
+function crumbs(parts){
+  return '<div class="crumbs">'+parts.map(function(p,i){ return (i>0?ic('chevright'):'') + (p.click? '<a onclick="'+p.click+'" style="cursor:pointer;">'+p.label+'</a>' : '<span>'+p.label+'</span>'); }).join('')+'</div>';
+}
+/* ============================= VIEW: MANUFACTURING WORKSPACE ============================= */
+function viewWorkspace(){
+  let html = pageHeader('Manufacturing Workspace', 'Your prioritized worklist across BOMs, routings, work orders, job cards and shop floor execution for '+CURRENT_COMPANY+'.', '<button class="btn btn-secondary">'+ic('refresh')+'Refresh</button>');
+  html += '<div class="two-col"><div>';
+  html += '<div class="section-title mt-0">My Pending Actions</div><div class="table-wrap">'+
+    tableHtml(['Task','Record','Module','Due','Status'], [
+      ['Approve BOM revision','BOM-FG4004-01 v1.1 — Hydraulic Actuator','Bill of Materials','2026-07-16', badgeFor('Pending Approval')],
+      ['Approve routing','RT-FG4004 — Hydraulic Actuator','Routing','2026-07-16', badgeFor('Pending Approval')],
+      ['Release work order','WO-8843 — Hydraulic Actuator (Qty 6)','Work Orders','2026-07-18', badgeFor('Draft')],
+      ['Issue material','MI-5504 — Mild Steel Sheet 2mm for WO-8841','Shop Floor','2026-07-14', badgeFor('Pending')],
+      ['Issue material','MI-5505 — SS304 Rod for WO-8842','Shop Floor','2026-07-15', badgeFor('Pending')],
+      ['Complete job card','JC-9206 — Packing & Dispatch, WO-8840','Job Cards','2026-07-17', badgeFor('Pending')],
+      ['Review maintenance','CNC Lathe 3 — Quarterly Service','Work Centers','2026-07-16', badgeFor('In Progress')]
+    ], {rowClick:function(){return "showView('workspace')";}}) + '</div>';
+  html += '<div class="section-title">Work Orders In Progress</div><div class="table-wrap">'+
+    tableHtml(['Work Order','Item','Qty','Produced','Status'], WORK_ORDERS.filter(function(w){return w.status==='In Progress'||w.status==='Released';}).map(function(w){
+      return [w.no, w.itemName, w.qty, w.produced, badgeFor(w.status)];
+    })) + '</div>';
+  html += '</div><div>';
+  html += '<div class="card card-pad"><h3 class="mt-0" style="margin-bottom:14px;">Quick Actions</h3><div style="display:flex;flex-direction:column;gap:8px;">'+
+    '<button class="btn btn-secondary" style="justify-content:flex-start;" onclick="showView(&quot;workorders&quot;);modalNewWorkOrder();">'+ic('plus')+'New Work Order</button>'+
+    '<button class="btn btn-secondary" style="justify-content:flex-start;" onclick="showView(&quot;bom&quot;);modalNewBOM();">'+ic('plus')+'New BOM</button>'+
+    '<button class="btn btn-secondary" style="justify-content:flex-start;" onclick="showView(&quot;jobcards&quot;);modalNewJobCard();">'+ic('plus')+'New Job Card</button>'+
+    '<button class="btn btn-secondary" style="justify-content:flex-start;" onclick="showView(&quot;shopfloor&quot;);modalNewMaterialIssue();">'+ic('box')+'Issue Material</button>'+
+    '</div></div>';
+  html += '<div class="card card-pad" style="margin-top:16px;"><h3 class="mt-0" style="margin-bottom:14px;">Module Shortcuts</h3><div class="grid g-2">'+
+    [['bom','Bill of Materials','layers'],['routing','Routing','route'],['workcenters','Work Centers','cpu'],['planning','Production Planning','calendar'],['workorders','Work Orders','clipboard'],['jobcards','Job Cards','idcard'],['shopfloor','Shop Floor','factory'],['costing','Production Costing','dollar'],['utilization','Machine Utilization','gauge'],['reports','Manufacturing Reports','bars']].map(function(m){
+      return '<div class="mod-card" style="padding:12px;" onclick="showView(\''+m[0]+'\')"><div class="mod-icon" style="width:30px;height:30px;background:var(--blue-50);color:var(--blue-600);">'+ic(m[2])+'</div><div class="mod-title" style="font-size:12.5px;">'+m[1]+'</div></div>';
+    }).join('') + '</div></div>';
+  html += '</div></div>';
+  return html;
+}
+/* ============================= VIEW: BILL OF MATERIALS ============================= */
+function viewBOM(){
+  let html = pageHeader('Bill of Materials', 'BOM list, multi-level explorer and version history for '+CURRENT_COMPANY+'.',
+    '<button class="btn btn-secondary">'+ic('download')+'Export</button><button class="btn btn-secondary">'+ic('upload')+'Import</button><button class="btn btn-primary" onclick="modalNewBOM()">'+ic('plus')+'New BOM</button>');
+  html += tabbar([
+    {id:'bom-list', label:'BOM List'}, {id:'bom-exp', label:'BOM Explorer'}, {id:'bom-ml', label:'Multi-Level BOM'}, {id:'bom-ver', label:'BOM Versions'}
+  ], 'bom') + '</div>';
+
+  html += '<div class="tabpanel active" data-tab="bom-list"><div class="table-wrap">'+
+    toolbar('bomlist','Search by BOM code or item…', [['All Status','Active','Pending Approval']],
+      '<button class="btn btn-secondary btn-sm">'+ic('download')+'Export</button><button class="btn btn-primary btn-sm" onclick="modalNewBOM()">'+ic('plus')+'New BOM</button>')+
+    registerTable('bomlist', ['BOM Code','Item','Version','Qty','Components','Costing Rate','Status'], BOMS, function(b){
+      return {cells:[b.code, entCell(b.itemName, b.item), b.version, b.qty+' '+b.uom, b.components.length, fmtINR(b.costingRate), badgeFor(b.status)], onclick:"openBOMDrawer('"+b.code+"')"};
+    }, {numCols:[3,4,5]}) + pager(BOMS.length, BOMS.length) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="bom-exp"><div class="field" style="max-width:420px;margin-bottom:14px;"><label>Select BOM to Explore</label><select id="bomExplorerPick" onchange="renderBOMExplorer(this.value)">'+BOMS.map(function(b){return '<option value="'+b.code+'">'+b.code+' — '+b.itemName+'</option>';}).join('')+'</select></div><div id="bomExplorerWrap"></div></div>';
+
+  html += '<div class="tabpanel" data-tab="bom-ml"><div class="field" style="max-width:420px;margin-bottom:14px;"><label>Select Finished Good BOM</label><select id="bomTreePick" onchange="renderBOMTree(this.value)">'+BOMS.filter(function(b){return itemByCode(b.item).type==='Finished Good';}).map(function(b){return '<option value="'+b.code+'">'+b.code+' — '+b.itemName+'</option>';}).join('')+'</select></div><div class="card card-pad" id="bomTreeWrap"></div></div>';
+
+  html += '<div class="tabpanel" data-tab="bom-ver"><div class="table-wrap">'+
+    tableHtml(['BOM','Version','Date','Changed By','Change Note','Status'], BOM_VERSIONS.map(function(v){return [v.bom, v.version, v.date, v.changedBy, v.note, badgeFor(v.status)];})) + '</div></div>';
+  return html;
+}
+function renderBOMExplorer(code){
+  const b = bomByCode(code); if(!b) return;
+  const rows = b.components.map(function(c){ const it=itemByCode(c.item); return [it.code+' — '+it.name, chip(it.type), c.qty+' '+c.uom, fmtINR(it.rate), fmtINR(it.rate*c.qty)]; });
+  document.getElementById('bomExplorerWrap').innerHTML = '<div class="table-wrap">'+tableHtml(['Component','Type','Required Qty','Unit Rate','Extended Cost'], rows, {numCols:[2,3,4]})+
+    '<div class="hstack" style="padding:14px 16px;border-top:1px solid var(--border);font-weight:700;"><span style="flex:1;">Total Component Cost</span>'+fmtINR(b.components.reduce(function(s,c){return s+itemByCode(c.item).rate*c.qty;},0))+'</div></div>';
+}
+function bomNodeHtml(itemCode, qty, depth){
+  const it = itemByCode(itemCode);
+  const childBom = BOMS.find(function(b){return b.item===itemCode;});
+  let html = '<div class="tree-node"><div class="tree-row" '+(childBom?'onclick="this.parentElement.querySelector(\'.tree-children\').style.display = this.parentElement.querySelector(\'.tree-children\').style.display===\'none\'?\'block\':\'none\'"':'')+'>'+
+    ic(childBom?'chevdown':'box')+'<b>'+it.name+'</b><span class="chip">'+it.type+'</span><span class="muted" style="font-size:11.5px;">Qty: '+qty+' '+it.uom+'</span></div>';
+  if(childBom){
+    html += '<div class="tree-children">'+childBom.components.map(function(c){ return bomNodeHtml(c.item, c.qty, depth+1); }).join('')+'</div>';
+  }
+  html += '</div>';
+  return html;
+}
+function renderBOMTree(code){
+  const b = bomByCode(code); if(!b) return;
+  document.getElementById('bomTreeWrap').innerHTML = '<div class="tree">'+bomNodeHtml(b.item, b.qty, 0)+'</div>';
+}
+function openBOMDrawer(code){
+  const b = bomByCode(code); if(!b) return;
+  let extra = '<div class="section-title">Components</div><div class="table-wrap">'+tableHtml(['Component','Qty','UOM'], b.components.map(function(c){ const it=itemByCode(c.item); return [it.name, c.qty, c.uom]; }))+'</div>';
+  if(b.status==='Pending Approval') extra += '<div class="section-title">Approval Status</div>'+approvalStepperHtml(['Prepared by Engineer','Reviewed by Production Planner','Approved by Plant Manager'], 'Reviewed by Production Planner');
+  openDrawer(b.code, b.itemName+' · v'+b.version, [
+    ['Finished Item', b.itemName], ['Version', b.version], ['Quantity', b.qty+' '+b.uom], ['Costing Rate', fmtINR(b.costingRate)], ['Status', badgeFor(b.status)]
+  ], {extra: extra, footBtns: b.status==='Pending Approval' ? '<button class="btn btn-danger" onclick="closeDrawer();toast(&quot;BOM revision sent back for rework.&quot;)">'+ic('x')+'Reject</button><button class="btn btn-primary" onclick="closeDrawer();toast(&quot;BOM revision approved and activated.&quot;)">'+ic('check')+'Approve</button>' : '<button class="btn btn-secondary" onclick="closeDrawer();">'+ic('edit')+'Edit BOM</button><button class="btn btn-secondary" onclick="closeDrawer();toast(&quot;New BOM version drafted.&quot;)">'+ic('layers')+'New Version</button>'});
+}
+function modalNewBOM(){
+  openModal('New Bill of Materials', '<div class="form-grid">'+
+    field('Finished/Sub-Assembly Item','select',ITEMS.filter(function(i){return i.type==='Finished Good'||i.type==='Sub-Assembly';}).map(function(i){return i.name;}))+
+    field('Quantity','number',1)+field('UOM','select',['PCS','KG','SET'])+field('Version','text','1.0')+
+    '</div><div class="section-title">Components</div><div class="table-wrap"><table><thead><tr><th>Component</th><th>Qty</th><th>UOM</th></tr></thead><tbody>'+
+    [1,2,3].map(function(){return '<tr><td><select style="width:100%;border:1px solid var(--border);border-radius:8px;padding:7px;">'+ITEMS.map(function(i){return '<option>'+i.code+' — '+i.name+'</option>';}).join('')+'</select></td><td><input type="number" placeholder="0" style="width:80px;border:1px solid var(--border);border-radius:8px;padding:7px;"/></td><td><input placeholder="UOM" style="width:70px;border:1px solid var(--border);border-radius:8px;padding:7px;"/></td></tr>';}).join('')+
+    '</tbody></table></div><button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="toast(&quot;Component row added.&quot;)">'+ic('plus')+'Add Component</button>',
+    '<button class="btn btn-secondary" onclick="closeModal()">Save as Draft</button><button class="btn btn-primary" onclick="closeModal();toast(&quot;BOM submitted for approval.&quot;)">'+ic('check')+'Submit for Approval</button>'
+  );
+}
+/* ============================= VIEW: ROUTING ============================= */
+function viewRouting(){
+  let html = pageHeader('Routing', 'Operations, routing templates and production stages for '+CURRENT_COMPANY+'.',
+    '<button class="btn btn-secondary">'+ic('download')+'Export</button><button class="btn btn-primary" onclick="modalNewRouting()">'+ic('plus')+'New Routing</button>');
+  html += tabbar([
+    {id:'rt-list', label:'Routings'}, {id:'rt-ops', label:'Operations'}, {id:'rt-tpl', label:'Routing Templates'}, {id:'rt-stg', label:'Production Stages'}
+  ], 'rt') + '</div>';
+
+  html += '<div class="tabpanel active" data-tab="rt-list"><div class="table-wrap">'+
+    registerTable('rtlist', ['Routing Code','Item','No. of Operations','Status'], ROUTINGS, function(r){
+      return {cells:[r.code, entCell(r.itemName, r.item), r.operations.length, badgeFor(r.status)], onclick:"openRoutingDrawer('"+r.code+"')"};
+    }, {numCols:[2]}) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="rt-ops"><div class="table-wrap">'+
+    toolbar('ops','Search operations…', [['All Work Centers'].concat(WORK_CENTERS.map(function(w){return w.name;}))],
+      '<button class="btn btn-secondary btn-sm">'+ic('download')+'Export</button><button class="btn btn-primary btn-sm" onclick="modalNewOperation()">'+ic('plus')+'New Operation</button>')+
+    registerTable('ops', ['Operation Code','Name','Work Center','Setup (min)','Cycle (min)','Status'], OPERATIONS, function(o){
+      return {cells:[o.code, o.name, o.workCenter, o.setupTime, o.cycleTime, badgeFor(o.status)], onclick:"toast('Operation "+o.code+" — "+o.name+"')"};
+    }, {numCols:[3,4]}) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="rt-tpl"><div class="table-wrap">'+
+    '<div class="table-toolbar"><div class="grow"></div><button class="btn btn-primary btn-sm" onclick="toast(&quot;Routing template created.&quot;)">'+ic('plus')+'New Template</button></div>'+
+    tableHtml(['Template Name','Operation Sequence','Used By'], ROUTING_TEMPLATES.map(function(t){return [t.name, t.operations, t.usedBy+' items'];})) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="rt-stg"><div class="table-wrap">'+
+    tableHtml(['Production Stage','Operations Included','Avg. Duration'], PRODUCTION_STAGES.map(function(s){return [s.stage, s.operations, s.avgDuration];})) + '</div></div>';
+  return html;
+}
+function openRoutingDrawer(code){
+  const r = routingByCode(code); if(!r) return;
+  const opsTable = tableHtml(['Seq','Operation','Work Center','Setup (min)','Cycle (min)'], r.operations.map(function(oc,i){ const o=opByCode(oc); return [i+1, o.name, o.workCenter, o.setupTime, o.cycleTime]; }), {numCols:[0,3,4]});
+  let extra = '<div class="section-title">Operation Sequence</div><div class="table-wrap">'+opsTable+'</div>';
+  if(r.status==='Pending Approval') extra += '<div class="section-title">Approval Status</div>'+approvalStepperHtml(['Prepared by Engineer','Reviewed by Production Planner','Approved by Plant Manager'], 'Reviewed by Production Planner');
+  openDrawer(r.code, r.itemName, [
+    ['Item', r.itemName], ['No. of Operations', r.operations.length], ['Status', badgeFor(r.status)]
+  ], {extra: extra, footBtns: r.status==='Pending Approval' ? '<button class="btn btn-danger" onclick="closeDrawer();toast(&quot;Routing sent back for revision.&quot;)">'+ic('x')+'Reject</button><button class="btn btn-primary" onclick="closeDrawer();toast(&quot;Routing approved.&quot;)">'+ic('check')+'Approve</button>' : '<button class="btn btn-secondary" onclick="closeDrawer();">'+ic('edit')+'Edit Routing</button>'});
+}
+function modalNewRouting(){
+  openModal('New Routing', '<div class="form-grid">'+
+    field('Item','select',ITEMS.filter(function(i){return i.type==='Finished Good';}).map(function(i){return i.name;}))+field('Routing Code','text','Auto-generated')+
+    '</div><div class="section-title">Operation Sequence</div><div class="table-wrap"><table><thead><tr><th>Seq</th><th>Operation</th><th>Work Center</th></tr></thead><tbody>'+
+    [1,2,3].map(function(n){return '<tr><td>'+n+'</td><td><select style="width:100%;border:1px solid var(--border);border-radius:8px;padding:7px;">'+OPERATIONS.map(function(o){return '<option>'+o.code+' — '+o.name+'</option>';}).join('')+'</select></td><td><select style="width:100%;border:1px solid var(--border);border-radius:8px;padding:7px;">'+WORK_CENTERS.map(function(w){return '<option>'+w.name+'</option>';}).join('')+'</select></td></tr>';}).join('')+
+    '</tbody></table></div><button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="toast(&quot;Operation added to sequence.&quot;)">'+ic('plus')+'Add Operation</button>',
+    '<button class="btn btn-secondary" onclick="closeModal()">Save as Draft</button><button class="btn btn-primary" onclick="closeModal();toast(&quot;Routing submitted for approval.&quot;)">'+ic('check')+'Submit for Approval</button>'
+  );
+}
+function modalNewOperation(){
+  openModal('New Operation', '<div class="form-grid">'+
+    field('Operation Code','text','e.g. OP-100')+field('Operation Name','text','e.g. Laser Cutting')+field('Work Center','select',WORK_CENTERS.map(function(w){return w.name;}))+
+    field('Setup Time (min)','number',10)+field('Cycle Time (min)','number',12)+field('Status','select',['Active','Inactive'])+
+    '</div>',
+    '<button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="closeModal();toast(&quot;Operation created.&quot;)">'+ic('check')+'Save Operation</button>'
+  );
+}
+
+/* ============================= VIEW: WORK CENTERS ============================= */
+function viewWorkCenters(){
+  let html = pageHeader('Work Centers', 'Machines, capacity, shift allocation and maintenance schedule for '+CURRENT_COMPANY+'.',
+    '<button class="btn btn-secondary">'+ic('download')+'Export</button><button class="btn btn-primary" onclick="modalNewWorkCenter()">'+ic('plus')+'New Work Center</button>');
+  html += tabbar([
+    {id:'wc-list', label:'Work Centers'}, {id:'wc-mac', label:'Machines'}, {id:'wc-cap', label:'Capacity'}, {id:'wc-shift', label:'Shift Allocation'}, {id:'wc-maint', label:'Maintenance Schedule'}
+  ], 'wc') + '</div>';
+
+  html += '<div class="tabpanel active" data-tab="wc-list"><div class="table-wrap">'+
+    registerTable('wclist', ['Work Center','Plant','Machines','Weekly Capacity (Hrs)','Status'], WORK_CENTERS, function(w){
+      return {cells:[entCell(w.name, w.code), w.plant, w.machines, w.capacityHrs, badgeFor(w.status)], onclick:"toast('Work center "+w.code+" — "+w.name+"')"};
+    }, {numCols:[2,3]}) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="wc-mac"><div class="table-wrap">'+
+    toolbar('mac','Search machines…', [['All Work Centers'].concat(WORK_CENTERS.map(function(w){return w.name;})),['All Status','Running','Idle','Under Maintenance']],
+      '<button class="btn btn-secondary btn-sm">'+ic('download')+'Export</button><button class="btn btn-primary btn-sm" onclick="modalNewMachine()">'+ic('plus')+'New Machine</button>')+
+    registerTable('mac', ['Machine','Work Center','Make','Year','Status'], MACHINES, function(m){
+      return {cells:[entCell(m.name, m.code), m.workCenter, m.make, m.year, badgeFor(m.status)], onclick:"openMachineDrawer('"+m.code+"')"};
+    }, {numCols:[3]}) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="wc-cap"><div class="table-wrap card-pad">'+
+    '<div class="bars">'+CAPACITY_PLAN.map(function(c){
+      const pct = Math.round(c.usedHrs/c.plannedHrsWeek*100);
+      return '<div class="bar-col"><div style="width:100%;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;"><div class="bar" style="height:'+pct+'%;"></div></div><div class="lbl">'+c.workCenter.split(' ').slice(0,2).join(' ')+'</div></div>';
+    }).join('')+'</div></div>'+
+    '<div class="table-wrap" style="margin-top:16px;">'+tableHtml(['Work Center','Planned Hrs (Week)','Used Hrs','Free Hrs','Utilization'], CAPACITY_PLAN.map(function(c){
+      const pct = Math.round(c.usedHrs/c.plannedHrsWeek*100);
+      return [c.workCenter, c.plannedHrsWeek, c.usedHrs, c.freeHrs, '<div class="progress" style="width:100px;"><span class="'+(pct>85?'bad':(pct>70?'warn':''))+'" style="width:'+pct+'%;"></span></div> '+pct+'%'];
+    }), {numCols:[1,2,3]})+'</div></div>';
+
+  html += '<div class="tabpanel" data-tab="wc-shift"><div class="table-wrap">'+
+    '<div class="table-toolbar"><div class="grow"></div><button class="btn btn-primary btn-sm" onclick="toast(&quot;Shift allocation created.&quot;)">'+ic('plus')+'New Shift Allocation</button></div>'+
+    tableHtml(['Shift','Work Center','Operators Assigned','Status'], SHIFTS.map(function(s){return [s.name, s.workCenter, s.operators, badgeFor(s.status)];}), {numCols:[2]}) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="wc-maint"><div class="table-wrap">'+
+    '<div class="table-toolbar"><div class="grow"></div><button class="btn btn-primary btn-sm" onclick="toast(&quot;Maintenance scheduled.&quot;)">'+ic('plus')+'Schedule Maintenance</button></div>'+
+    registerTable('maint', ['Machine','Type','Scheduled Date','Assigned To','Status'], MAINTENANCE_SCHEDULE, function(m){
+      return {cells:[m.machine, m.type, m.scheduled, m.assignedTo, badgeFor(m.status)], onclick:"toast('Maintenance — "+m.machine+"')"};
+    }) + '</div></div>';
+  return html;
+}
+function openMachineDrawer(code){
+  const m = MACHINES.find(function(x){return x.code===code;}); if(!m) return;
+  const oee = OEE_DATA.find(function(o){return o.machine===m.name;});
+  let extra = '';
+  if(oee) extra = '<div class="section-title">OEE Snapshot</div><div class="hstack" style="gap:24px;flex-wrap:wrap;">'+gaugeSVG(oee.oee, oee.oee>75?'var(--green)':(oee.oee>60?'var(--amber)':'var(--red)'))+
+    '<div>'+kv([['Availability', oee.availability+'%'],['Performance', oee.performance+'%'],['Quality', oee.quality+'%']])+'</div></div>';
+  openDrawer(m.name, m.code+' · '+m.workCenter, [
+    ['Work Center', m.workCenter], ['Make / Model', m.make], ['Year of Install', m.year], ['Status', badgeFor(m.status)]
+  ], {extra: extra, footBtns:'<button class="btn btn-secondary" onclick="closeDrawer();">'+ic('edit')+'Edit</button><button class="btn btn-secondary" onclick="closeDrawer();toast(&quot;Maintenance request raised.&quot;)">'+ic('wrench')+'Raise Maintenance</button>'});
+}
+function modalNewWorkCenter(){
+  openModal('New Work Center', '<div class="form-grid">'+
+    field('Work Center Name','text','e.g. Sheet Metal Cell 2')+field('Plant','select',PLANTS)+field('No. of Machines','number',1)+
+    field('Weekly Capacity (Hrs)','number',16)+field('Status','select',['Active','Inactive'])+
+    '</div>',
+    '<button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="closeModal();toast(&quot;Work center created.&quot;)">'+ic('check')+'Save Work Center</button>'
+  );
+}
+function modalNewMachine(){
+  openModal('New Machine', '<div class="form-grid">'+
+    field('Machine Name','text','e.g. CNC Lathe 4')+field('Work Center','select',WORK_CENTERS.map(function(w){return w.name;}))+
+    field('Make / Model','text','')+field('Year of Install','number',2026)+field('Status','select',['Running','Idle','Under Maintenance'])+
+    '</div>',
+    '<button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="closeModal();toast(&quot;Machine added.&quot;)">'+ic('check')+'Save Machine</button>'
+  );
+}
+/* ============================= VIEW: PRODUCTION PLANNING ============================= */
+function viewPlanning(){
+  let html = pageHeader('Production Planning', 'Production plans, calendar and material requirement planning for '+CURRENT_COMPANY+'.',
+    '<button class="btn btn-secondary">'+ic('download')+'Export</button><button class="btn btn-primary" onclick="modalNewProductionPlan()">'+ic('plus')+'New Production Plan</button>');
+  html += tabbar([
+    {id:'pl-plan', label:'Production Plans'}, {id:'pl-cal', label:'Production Calendar'}, {id:'pl-mrp', label:'Material Planning'}
+  ], 'pl') + '</div>';
+
+  html += '<div class="tabpanel active" data-tab="pl-plan"><div class="table-wrap">'+
+    registerTable('plan', ['Plan Code','Name','Period','Items Planned','Status'], PRODUCTION_PLANS, function(p){
+      return {cells:[p.code, p.name, p.period, p.items.map(function(it){return it[0]+' x'+it[1];}).join(', '), badgeFor(p.status)], onclick:"openPlanDrawer('"+p.code+"')"};
+    }) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="pl-cal"><div class="table-wrap">'+
+    tableHtml(['Date','Event','Type'], PRODUCTION_CALENDAR.map(function(e){return [e.date, e.event, chip(e.type)];})) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="pl-mrp"><div class="table-wrap">'+
+    tableHtml(['Item','Name','Required Qty','In Stock','Shortfall','Recommended Action'], MATERIAL_PLANNING.map(function(m){
+      return [m.item, m.name, fmtNum(m.required), fmtNum(m.inStock), m.shortfall? '<span style="color:var(--red);font-weight:700;">'+fmtNum(m.shortfall)+'</span>' : '0', m.shortfall? '<button class="btn btn-secondary btn-sm" onclick="toast(&quot;Purchase requisition raised for '+m.name.replace(/'/g,"\\'")+'.&quot;)">'+ic('plus')+'Raise Requisition</button>' : '<span class="muted" style="font-size:12px;">'+m.action+'</span>'];
+    }), {numCols:[2,3,4]}) + '</div></div>';
+  return html;
+}
+function openPlanDrawer(code){
+  const p = PRODUCTION_PLANS.find(function(x){return x.code===code;}); if(!p) return;
+  let extra = '<div class="section-title">Planned Items</div><div class="table-wrap">'+tableHtml(['Item','Planned Qty'], p.items.map(function(it){ const item=itemByCode(it[0]); return [item?item.name:it[0], it[1]]; }))+'</div>';
+  if(p.status==='Pending Approval') extra += '<div class="section-title">Approval Status</div>'+approvalStepperHtml(['Prepared by Planner','Reviewed by Plant Manager','Approved'], 'Reviewed by Plant Manager');
+  openDrawer(p.code, p.name, [
+    ['Plan Name', p.name], ['Period', p.period], ['Status', badgeFor(p.status)]
+  ], {extra: extra, footBtns: p.status==='Pending Approval' ? '<button class="btn btn-danger" onclick="closeDrawer();toast(&quot;Plan sent back for revision.&quot;)">'+ic('x')+'Reject</button><button class="btn btn-primary" onclick="closeDrawer();toast(&quot;Production plan approved and released.&quot;)">'+ic('check')+'Approve & Release</button>' : '<button class="btn btn-secondary" onclick="closeDrawer();">'+ic('edit')+'Edit Plan</button><button class="btn btn-secondary" onclick="closeDrawer();showView(&quot;workorders&quot;);modalNewWorkOrder();">'+ic('clipboard')+'Create Work Orders</button>'});
+}
+function modalNewProductionPlan(){
+  openModal('New Production Plan', '<div class="form-grid">'+
+    field('Plan Name','text','e.g. September 2026 Production Plan',true)+
+    field('Period Start','date')+field('Period End','date')+field('Plant','select',PLANTS)+
+    '</div><div class="section-title">Planned Items</div><div class="table-wrap"><table><thead><tr><th>Item</th><th>Planned Qty</th></tr></thead><tbody>'+
+    [1,2].map(function(){return '<tr><td><select style="width:100%;border:1px solid var(--border);border-radius:8px;padding:7px;">'+ITEMS.filter(function(i){return i.type==='Finished Good';}).map(function(i){return '<option>'+i.name+'</option>';}).join('')+'</select></td><td><input type="number" placeholder="0" style="width:100px;border:1px solid var(--border);border-radius:8px;padding:7px;"/></td></tr>';}).join('')+
+    '</tbody></table></div><button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="toast(&quot;Item row added.&quot;)">'+ic('plus')+'Add Item</button>',
+    '<button class="btn btn-secondary" onclick="closeModal()">Save as Draft</button><button class="btn btn-primary" onclick="closeModal();toast(&quot;Production plan submitted for approval.&quot;)">'+ic('check')+'Submit for Approval</button>'
+  );
+}
+/* ============================= VIEW: WORK ORDERS ============================= */
+function viewWorkOrders(){
+  let html = pageHeader('Work Orders', 'Create, release and close work orders across production for '+CURRENT_COMPANY+'.',
+    '<button class="btn btn-secondary">'+ic('download')+'Export</button><button class="btn btn-primary" onclick="modalNewWorkOrder()">'+ic('plus')+'Create Work Order</button>');
+  html += tabbar([
+    {id:'wo-all', label:'All Work Orders'}, {id:'wo-create', label:'Create Work Order'}, {id:'wo-release', label:'Release Work Order'}, {id:'wo-close', label:'Close Work Order'}
+  ], 'wo') + '</div>';
+
+  html += '<div class="tabpanel active" data-tab="wo-all"><div class="table-wrap">'+
+    toolbar('woall','Search by work order or item…', [['All Status','Draft','Released','In Progress','Closed']],
+      '<button class="btn btn-secondary btn-sm">'+ic('download')+'Export</button><button class="btn btn-primary btn-sm" onclick="modalNewWorkOrder()">'+ic('plus')+'Create Work Order</button>')+
+    registerTable('woall', ['Work Order','Item','Qty','Produced','Plant','Start','End','Status'], WORK_ORDERS, function(w){
+      return {cells:[w.no, w.itemName, w.qty, w.produced, w.plant, w.start, w.end, badgeFor(w.status)], onclick:"openWODrawer('"+w.no+"')"};
+    }, {numCols:[2,3]}) + pager(WORK_ORDERS.length, WORK_ORDERS.length) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="wo-create"><div class="table-wrap">'+
+    '<div class="table-toolbar"><div class="grow"></div><button class="btn btn-primary btn-sm" onclick="modalNewWorkOrder()">'+ic('plus')+'Create Work Order</button></div>'+
+    tableHtml(['Work Order','Item','Qty','Status'], WORK_ORDERS.filter(function(w){return w.status==='Draft';}).map(function(w){return [w.no, w.itemName, w.qty, badgeFor(w.status)];}), {numCols:[2]}) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="wo-release"><div class="table-wrap">'+
+    tableHtml(['Work Order','Item','Qty','BOM','Routing','Action'], WORK_ORDERS.filter(function(w){return w.status==='Draft';}).map(function(w){
+      return [w.no, w.itemName, w.qty, w.bom, 'RT-'+w.item, '<button class="btn btn-primary btn-sm" onclick="releaseWO(&quot;'+w.no+'&quot;)">'+ic('check')+'Release</button>'];
+    }), {numCols:[2]}) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="wo-close"><div class="table-wrap">'+
+    tableHtml(['Work Order','Item','Qty','Produced','Action'], WORK_ORDERS.filter(function(w){return w.status==='In Progress'||w.status==='Released';}).map(function(w){
+      return [w.no, w.itemName, w.qty, w.produced, '<button class="btn btn-secondary btn-sm" onclick="closeWO(&quot;'+w.no+'&quot;)">'+ic('flag')+'Close Work Order</button>'];
+    }), {numCols:[2,3]}) + '</div></div>';
+  return html;
+}
+function openWODrawer(no){
+  const w = woByNo(no); if(!w) return;
+  const jcs = JOB_CARDS.filter(function(j){return j.wo===no;});
+  let extra = '<div class="section-title">Progress</div><div class="progress" style="margin-bottom:8px;"><span style="width:'+Math.round(w.produced/w.qty*100)+'%;"></span></div><div class="muted" style="font-size:12px;">'+w.produced+' of '+w.qty+' units produced ('+Math.round(w.produced/w.qty*100)+'%)</div>';
+  if(jcs.length) extra += '<div class="section-title">Job Cards</div><div class="table-wrap">'+tableHtml(['Job Card','Operation','Operator','Status'], jcs.map(function(j){ const op=opByCode(j.operation); return [j.code, op.name, j.operator, badgeFor(j.status)]; }))+'</div>';
+  extra += '<div class="section-title">Work Order Lifecycle</div>'+approvalStepperHtml(['Draft','Released','In Progress','Closed'], w.status);
+  openDrawer(w.no, w.itemName, [
+    ['Item', w.itemName], ['BOM', w.bom], ['Quantity', w.qty], ['Produced', w.produced], ['Plant', w.plant], ['Start Date', w.start], ['End Date', w.end], ['Status', badgeFor(w.status)]
+  ], {extra: extra, footBtns: w.status==='Draft' ? '<button class="btn btn-primary" onclick="closeDrawer();releaseWO(&quot;'+w.no+'&quot;)">'+ic('check')+'Release</button>' : (w.status!=='Closed' ? '<button class="btn btn-secondary" onclick="closeDrawer();toast(&quot;Opening job card board.&quot;)">'+ic('idcard')+'View Job Cards</button><button class="btn btn-primary" onclick="closeDrawer();closeWO(&quot;'+w.no+'&quot;)">'+ic('flag')+'Close Work Order</button>' : '<button class="btn btn-secondary" onclick="closeDrawer();">'+ic('bars')+'View Costing</button>')});
+}
+function releaseWO(no){ toast(no+' released to shop floor. Job cards generated from routing.'); closeDrawer(); }
+function closeWO(no){ toast(no+' closed. Finished goods receipt posted and production costing triggered.'); closeDrawer(); }
+function modalNewWorkOrder(){
+  openModal('Create Work Order', '<div class="form-grid">'+
+    field('Finished Item','select',ITEMS.filter(function(i){return i.type==='Finished Good';}).map(function(i){return i.name;}))+
+    field('BOM','select',BOMS.map(function(b){return b.code+' — '+b.itemName;}))+field('Routing','select',ROUTINGS.map(function(r){return r.code;}))+
+    field('Quantity to Produce','number',10)+field('Plant','select',PLANTS)+field('Planned Start Date','date')+field('Planned End Date','date')+field('Priority','select',['Normal','High','Urgent'])+
+    '</div>',
+    '<button class="btn btn-secondary" onclick="closeModal()">Save as Draft</button><button class="btn btn-primary" onclick="closeModal();toast(&quot;Work order created and awaiting release.&quot;)">'+ic('check')+'Create Work Order</button>'
+  );
+}
+
+/* ============================= VIEW: JOB CARDS ============================= */
+function viewJobCards(){
+  let html = pageHeader('Job Cards', 'Operator assignment, time tracking and machine allocation for shop floor operations at '+CURRENT_COMPANY+'.',
+    '<button class="btn btn-secondary">'+ic('download')+'Export</button><button class="btn btn-primary" onclick="modalNewJobCard()">'+ic('plus')+'New Job Card</button>');
+  html += tabbar([
+    {id:'jc-list', label:'Job Cards'}, {id:'jc-op', label:'Operator Assignment'}, {id:'jc-time', label:'Time Tracking'}, {id:'jc-mac', label:'Machine Allocation'}
+  ], 'jc') + '</div>';
+
+  html += '<div class="tabpanel active" data-tab="jc-list"><div class="table-wrap">'+
+    toolbar('jclist','Search by job card or work order…', [['All Status','Pending','In Progress','Completed']],
+      '<button class="btn btn-secondary btn-sm">'+ic('download')+'Export</button><button class="btn btn-primary btn-sm" onclick="modalNewJobCard()">'+ic('plus')+'New Job Card</button>')+
+    registerTable('jclist', ['Job Card','Work Order','Operation','Operator','Work Center','Qty','Completed','Status'], JOB_CARDS, function(j){
+      const op = opByCode(j.operation);
+      return {cells:[j.code, j.wo, op.name, j.operator, j.workCenter, j.qty, j.completed, badgeFor(j.status)], onclick:"openJCDrawer('"+j.code+"')"};
+    }, {numCols:[5,6]}) + pager(JOB_CARDS.length, JOB_CARDS.length) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="jc-op"><div class="table-wrap">'+
+    '<div class="table-toolbar"><div class="grow"></div><button class="btn btn-primary btn-sm" onclick="toast(&quot;Operator assigned.&quot;)">'+ic('plus')+'Assign Operator</button></div>'+
+    tableHtml(['Operator','Skill','Work Center','Shift','Status'], OPERATOR_ASSIGNMENTS.map(function(o){return [entCell(o.operator), o.skill, o.workCenter, o.shift, badgeFor(o.status)];})) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="jc-time"><div class="table-wrap">'+
+    tableHtml(['Job Card','Operator','Date','Clock In','Clock Out','Hours','Status'], TIME_LOGS.map(function(t){return [t.jobCard, t.operator, t.date, t.clockIn, t.clockOut, t.hours, badgeFor(t.status)];}), {numCols:[5]}) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="jc-mac"><div class="table-wrap">'+
+    tableHtml(['Job Card','Machine','Allocated From','Allocated To','Status'], MACHINE_ALLOCATIONS.map(function(m){return [m.jobCard, m.machine, m.allocatedFrom, m.allocatedTo, badgeFor(m.status)];})) + '</div></div>';
+  return html;
+}
+function openJCDrawer(code){
+  const j = jcByCode(code); if(!j) return;
+  const op = opByCode(j.operation);
+  let extra = '<div class="section-title">Progress</div><div class="progress" style="margin-bottom:8px;"><span style="width:'+Math.round(j.completed/j.qty*100)+'%;"></span></div><div class="muted" style="font-size:12px;">'+j.completed+' of '+j.qty+' units completed</div>';
+  extra += '<div class="section-title">Time Logs</div><div class="table-wrap">'+tableHtml(['Date','Clock In','Clock Out','Hours'], TIME_LOGS.filter(function(t){return t.jobCard===code;}).map(function(t){return [t.date,t.clockIn,t.clockOut,t.hours];}))+'</div>';
+  openDrawer(j.code, j.wo+' · '+op.name, [
+    ['Work Order', j.wo], ['Operation', op.name], ['Work Center', j.workCenter], ['Operator', j.operator], ['Qty / Completed', j.qty+' / '+j.completed], ['Status', badgeFor(j.status)]
+  ], {extra: extra, footBtns:'<button class="btn btn-secondary" onclick="closeDrawer();toast(&quot;Time log entry added.&quot;)">'+ic('clock')+'Log Time</button><button class="btn btn-primary" onclick="closeDrawer();toast(&quot;Job card marked complete. Work order progress updated.&quot;)">'+ic('check')+'Mark Complete</button>'});
+}
+function modalNewJobCard(){
+  openModal('New Job Card', '<div class="form-grid">'+
+    field('Work Order','select',WORK_ORDERS.map(function(w){return w.no+' — '+w.itemName;}))+field('Operation','select',OPERATIONS.map(function(o){return o.code+' — '+o.name;}))+
+    field('Operator','select',OPERATOR_ASSIGNMENTS.map(function(o){return o.operator;}))+field('Work Center','select',WORK_CENTERS.map(function(w){return w.name;}))+
+    field('Quantity','number',10)+field('Planned Start','date')+
+    '</div>',
+    '<button class="btn btn-secondary" onclick="closeModal()">Save as Draft</button><button class="btn btn-primary" onclick="closeModal();toast(&quot;Job card created and assigned.&quot;)">'+ic('check')+'Create Job Card</button>'
+  );
+}
+/* ============================= VIEW: SHOP FLOOR ============================= */
+function viewShopFloor(){
+  let html = pageHeader('Shop Floor', 'Live production monitoring, material issue/return and finished goods receipt for '+CURRENT_COMPANY+'.',
+    '<button class="btn btn-secondary">'+ic('download')+'Export</button><button class="btn btn-primary" onclick="modalNewMaterialIssue()">'+ic('plus')+'Issue Material</button>');
+  html += tabbar([
+    {id:'sf-mon', label:'Production Monitoring'}, {id:'sf-mi', label:'Material Issue'}, {id:'sf-mr', label:'Material Return'}, {id:'sf-fgr', label:'Finished Goods Receipt'}
+  ], 'sf') + '</div>';
+
+  html += '<div class="tabpanel active" data-tab="sf-mon"><div class="table-wrap">'+
+    tableHtml(['Work Order','Item','Current Stage','Qty','Produced','Status'], PROD_MONITORING.map(function(p){return [p.wo, p.item, p.currentStage, p.qty, p.produced, badgeFor(p.status)];}), {numCols:[3,4]}) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="sf-mi"><div class="table-wrap">'+
+    '<div class="table-toolbar"><div class="grow"></div><button class="btn btn-primary btn-sm" onclick="modalNewMaterialIssue()">'+ic('plus')+'Issue Material</button></div>'+
+    registerTable('mi', ['Issue No.','Work Order','Item','Qty','Date','Issued By','Status'], MATERIAL_ISSUES, function(m){
+      return {cells:[m.no, m.wo, m.itemName, m.qty, m.date, m.issuedBy, badgeFor(m.status)], onclick:"toast('Material issue "+m.no+" — "+m.itemName+"')"};
+    }, {numCols:[3]}) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="sf-mr"><div class="table-wrap">'+
+    '<div class="table-toolbar"><div class="grow"></div><button class="btn btn-primary btn-sm" onclick="toast(&quot;Material return recorded.&quot;)">'+ic('plus')+'Return Material</button></div>'+
+    tableHtml(['Return No.','Work Order','Item','Qty','Reason','Date','Status'], MATERIAL_RETURNS.map(function(m){return [m.no, m.wo, m.itemName, m.qty, m.reason, m.date, badgeFor(m.status)];}), {numCols:[3]}) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="sf-fgr"><div class="table-wrap">'+
+    '<div class="table-toolbar"><div class="grow"></div><button class="btn btn-primary btn-sm" onclick="toast(&quot;Finished goods receipt posted.&quot;)">'+ic('plus')+'New FG Receipt</button></div>'+
+    tableHtml(['Receipt No.','Work Order','Item','Qty','Date','QC Status','Status'], FG_RECEIPTS.map(function(f){return [f.no, f.wo, f.itemName, f.qty, f.date, badgeFor(f.qcStatus), badgeFor(f.status)];}), {numCols:[3]}) + '</div></div>';
+  return html;
+}
+function modalNewMaterialIssue(){
+  openModal('Issue Material to Work Order', '<div class="form-grid">'+
+    field('Work Order','select',WORK_ORDERS.map(function(w){return w.no+' — '+w.itemName;}))+field('Item','select',ITEMS.map(function(i){return i.code+' — '+i.name;}))+
+    field('Quantity','number',10)+field('Issued By','select',['Store Keeper — Ganesh','Store Keeper — Lakshmi'])+field('Issue Date','date')+
+    '</div>',
+    '<button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="closeModal();toast(&quot;Material issued to work order.&quot;)">'+ic('check')+'Issue Material</button>'
+  );
+}
+
+/* ============================= VIEW: PRODUCTION COSTING ============================= */
+function viewCosting(){
+  let html = pageHeader('Production Costing', 'Labor, machine, material and overhead cost breakdown by work order for '+CURRENT_COMPANY+'.', '<button class="btn btn-secondary">'+ic('download')+'Export</button>');
+  html += tabbar([
+    {id:'ct-lab', label:'Labor Cost'}, {id:'ct-mac', label:'Machine Cost'}, {id:'ct-mat', label:'Material Cost'}, {id:'ct-ovh', label:'Overhead Cost'}, {id:'ct-sum', label:'Cost Summary'}
+  ], 'ct') + '</div>';
+
+  html += '<div class="tabpanel active" data-tab="ct-lab"><div class="table-wrap">'+
+    tableHtml(['Work Order','Item','Labor Hours','Rate / Hr','Labor Cost'], LABOR_COST.map(function(l){return [l.wo, l.item, l.hours, fmtINR(l.rate), fmtINR(l.cost)];}), {numCols:[2,3,4]}) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="ct-mac"><div class="table-wrap">'+
+    tableHtml(['Work Order','Item','Machine Hours','Rate / Hr','Machine Cost'], MACHINE_COST.map(function(m){return [m.wo, m.item, m.hours, fmtINR(m.rate), fmtINR(m.cost)];}), {numCols:[2,3,4]}) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="ct-mat"><div class="table-wrap">'+
+    tableHtml(['Work Order','Item','Qty Produced','Unit Cost (BOM)','Material Cost'], MATERIAL_COST.map(function(m){return [m.wo, m.item, m.qty, fmtINR(m.unitCost), fmtINR(m.cost)];}), {numCols:[2,3,4]}) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="ct-ovh"><div class="table-wrap">'+
+    tableHtml(['Work Order','Item','Allocation Basis','Overhead Rate','Overhead Cost'], OVERHEAD_COST.map(function(o){return [o.wo, o.item, o.basis, o.rate, fmtINR(o.cost)];}), {numCols:[4]}) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="ct-sum"><div class="table-wrap">'+
+    tableHtml(['Work Order','Item','Material','Labor','Machine','Overhead','Total Cost','Cost / Unit'], COST_SUMMARY.map(function(c){
+      return [c.wo, c.item, fmtINR(c.material), fmtINR(c.labor), fmtINR(c.machine), fmtINR(c.overhead), '<b>'+fmtINR(c.total)+'</b>', fmtINR(c.perUnit)];
+    }), {numCols:[2,3,4,5,6,7]}) + '</div></div>';
+  return html;
+}
+
+/* ============================= VIEW: MACHINE UTILIZATION ============================= */
+function viewUtilization(){
+  let html = pageHeader('Machine Utilization', 'Utilization logs, downtime analysis and OEE for all machines at '+CURRENT_COMPANY+'.', '<button class="btn btn-secondary">'+ic('download')+'Export</button>');
+  html += tabbar([
+    {id:'ut-log', label:'Utilization Logs'}, {id:'ut-down', label:'Downtime Analysis'}, {id:'ut-oee', label:'OEE Dashboard'}
+  ], 'ut') + '</div>';
+
+  html += '<div class="tabpanel active" data-tab="ut-log"><div class="table-wrap">'+
+    tableHtml(['Machine','Work Center','Date','Available (min)','Runtime (min)','Utilization'], UTILIZATION_LOGS.map(function(u){
+      return [u.machine, u.workCenter, u.date, u.availableMins, u.runtimeMins, '<div class="progress" style="width:100px;"><span class="'+(u.utilPct<60?'bad':(u.utilPct<75?'warn':''))+'" style="width:'+u.utilPct+'%;"></span></div> '+u.utilPct+'%'];
+    }), {numCols:[3,4]}) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="ut-down"><div class="table-wrap">'+
+    tableHtml(['Machine','Reason','Category','Start','End','Duration (Hrs)'], DOWNTIME_LOGS.map(function(d){return [d.machine, d.reason, chip(d.category), d.start, d.end, d.durationHrs];}), {numCols:[5]}) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="ut-oee"><div class="grid g-3">'+
+    OEE_DATA.map(function(o){
+      return '<div class="card card-pad"><div class="hstack" style="margin-bottom:10px;"><b style="font-size:13px;flex:1;">'+o.machine+'</b></div>'+
+        '<div class="hstack" style="justify-content:center;margin-bottom:10px;">'+gaugeSVG(o.oee, o.oee>75?'var(--green)':(o.oee>60?'var(--amber)':'var(--red)'))+'</div>'+
+        '<div class="legend-row"><span class="sw" style="background:var(--blue-600);"></span>Availability<b style="margin-left:auto;">'+o.availability+'%</b></div>'+
+        '<div class="legend-row" style="margin-top:4px;"><span class="sw" style="background:var(--teal);"></span>Performance<b style="margin-left:auto;">'+o.performance+'%</b></div>'+
+        '<div class="legend-row" style="margin-top:4px;"><span class="sw" style="background:var(--purple);"></span>Quality<b style="margin-left:auto;">'+o.quality+'%</b></div></div>';
+    }).join('') + '</div></div>';
+  return html;
+}
+/* ============================= VIEW: MANUFACTURING REPORTS ============================= */
+function viewReports(){
+  let html = pageHeader('Manufacturing Reports', 'Production, WIP, material consumption, cost and utilization reports for '+CURRENT_COMPANY+'.', '<button class="btn btn-secondary">'+ic('download')+'Export All</button>');
+  html += tabbar([
+    {id:'rp-prod', label:'Production Report'}, {id:'rp-wip', label:'WIP Report'}, {id:'rp-cons', label:'Material Consumption'},
+    {id:'rp-cost', label:'Cost Analysis'}, {id:'rp-util', label:'Machine Utilization'}
+  ], 'rp') + '</div>';
+
+  html += '<div class="tabpanel active" data-tab="rp-prod"><div class="table-wrap">'+
+    tableHtml(['Work Order','Item','Planned Qty','Produced Qty','Yield %','Status'], WORK_ORDERS.map(function(w){
+      const yieldPct = Math.round(w.produced/w.qty*100);
+      return [w.no, w.itemName, w.qty, w.produced, yieldPct+'%', badgeFor(w.status)];
+    }), {numCols:[2,3]}) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="rp-wip"><div class="table-wrap">'+
+    tableHtml(['Work Order','Item','Stage','Qty in Process','Value in Process'], WORK_ORDERS.filter(function(w){return w.status==='In Progress'||w.status==='Released';}).map(function(w){
+      const bom = bomByCode(w.bom); const wip = (w.qty-w.produced)*(bom?bom.costingRate:0);
+      return [w.no, w.itemName, w.status==='In Progress'?'Assembly':'Awaiting Start', w.qty-w.produced, fmtINR(wip)];
+    }), {numCols:[3,4]}) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="rp-cons"><div class="table-wrap">'+
+    tableHtml(['Item','Consumed Qty (MTD)','UOM','Value Consumed'], ITEMS.filter(function(i){return i.type==='Raw Material'||i.type==='Component';}).slice(0,8).map(function(i,idx){
+      const qty = Math.round(i.stock*0.12)+idx*4; return [i.name, fmtNum(qty), i.uom, fmtINR(qty*i.rate)];
+    }), {numCols:[1,3]}) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="rp-cost"><div class="table-wrap">'+
+    tableHtml(['Work Order','Item','Total Cost','Cost / Unit'], COST_SUMMARY.map(function(c){return [c.wo, c.item, fmtINR(c.total), fmtINR(c.perUnit)];}), {numCols:[2,3]}) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="rp-util"><div class="table-wrap">'+
+    tableHtml(['Machine','Work Center','Utilization %','OEE %'], OEE_DATA.map(function(o){
+      const u = UTILIZATION_LOGS.find(function(x){return x.machine===o.machine;});
+      return [o.machine, o.workCenter, (u?u.utilPct:'—')+'%', o.oee+'%'];
+    }), {numCols:[2,3]}) + '</div></div>';
+  return html;
+}
+
+/* ============================= VIEW: ADMINISTRATION ============================= */
+function viewAdmin(){
+  let html = pageHeader('Administration', 'Roles & permissions, audit logs and company/plant configuration.', '');
+  html += tabbar([
+    {id:'ad-rbac', label:'Roles & Permissions'}, {id:'ad-audit', label:'Audit Logs'}, {id:'ad-org', label:'Company & Plants'}
+  ], 'ad') + '</div>';
+
+  html += '<div class="tabpanel active" data-tab="ad-rbac"><div class="hstack" style="margin-bottom:12px;"><span class="muted" style="font-size:12px;">Access levels: N = No Access &middot; V = View Only &middot; E = Edit / Manage &middot; A = Full Admin</span>'+
+    '<button class="btn btn-secondary btn-sm" style="margin-left:auto;">'+ic('plus')+'Custom Role</button></div>'+
+    '<div class="table-wrap"><table><thead><tr><th>Role</th>'+RBAC_COLS.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr></thead><tbody>'+
+    RBAC_MATRIX.map(function(r){ return '<tr><td><b>'+r.role+'</b></td>'+r.vals.map(function(v){return '<td><span class="perm-pill" style="background:'+({A:'var(--green-bg)',E:'var(--blue-50)',V:'var(--amber-bg)',N:'var(--bg)'}[v])+';color:'+({A:'var(--green)',E:'var(--blue-600)',V:'var(--amber)',N:'var(--text-faint)'}[v])+';">'+v+'</span></td>';}).join('')+'</tr>'; }).join('')+
+    '</tbody></table></div></div>';
+
+  html += '<div class="tabpanel" data-tab="ad-audit"><div class="table-wrap">'+
+    toolbar('audit','Search audit logs…', [['All Modules','Bill of Materials','Routing','Work Orders','Job Cards','Shop Floor','Machine Utilization']])+
+    registerTable('audit', ['Timestamp','Actor','Action','Entity','Module','IP Address'], AUDIT_LOGS, function(a){
+      return {cells:[a.ts, a.actor, a.action, a.entity, chip(a.module), a.ip], onclick:"toast('Audit entry — "+a.action+"')"};
+    }) + '</div></div>';
+
+  html += '<div class="tabpanel" data-tab="ad-org"><div class="grid g-2">'+
+    '<div class="card card-pad"><h3 class="mt-0" style="margin-bottom:14px;">Companies</h3>'+tableHtml(['Company','Base Currency'], COMPANIES.map(function(c,i){return [c, i===0?'INR':(i===1?'USD':'AED')];}))+'</div>'+
+    '<div class="card card-pad"><h3 class="mt-0" style="margin-bottom:14px;">Plants</h3>'+tableHtml(['Plant'], PLANTS.map(function(p){return [p];}))+'</div>'+
+    '</div></div>';
+  return html;
+}
+
+/* ============================= INIT ============================= */
+const VIEW_RENDERERS = {
+  workspace: viewWorkspace, bom: viewBOM, routing: viewRouting, workcenters: viewWorkCenters,
+  planning: viewPlanning, workorders: viewWorkOrders, jobcards: viewJobCards, shopfloor: viewShopFloor,
+  costing: viewCosting, utilization: viewUtilization, reports: viewReports, admin: viewAdmin
+};
+function renderAllViews(){
+  let html = '';
+  Object.keys(VIEW_RENDERERS).forEach(function(id){
+    html += '<section class="view" id="view-'+id+'"><div class="page">'+VIEW_RENDERERS[id]()+'</div></section>';
+  });
+  document.getElementById('view-root').innerHTML = html;
+  initTabs(document); initAccordions(document);
+  const bp = document.getElementById('bomExplorerPick'); if(bp) renderBOMExplorer(bp.value);
+  const tp = document.getElementById('bomTreePick'); if(tp) renderBOMTree(tp.value);
+}
+function initApp(){
+  renderSidebar();
+  renderTopbar();
+  renderAllViews();
+  showView('workspace');
+}
+document.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
